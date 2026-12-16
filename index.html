@@ -285,7 +285,7 @@ button:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
 <dialog id="dlgRoster" aria-labelledby="rosterTitle">
   <div class="dhead"><h2 id="rosterTitle">今晚的成員</h2><button class="dbtn" type="button" data-close>關閉</button></div>
   <ul class="rlist" id="rList"></ul>
-  <p class="rnote">每人 8 次用卡片跳過。用掉就少一格，只有作答的人自己或管理員能按；跳過的題目不會再出現。</p>
+  <p class="rnote">每人 8 次用卡片跳過。用掉就少一格，只有抽到題目的人自己能按；跳過的題目不會再出現。</p>
 </dialog>
 
 <style>
@@ -541,13 +541,13 @@ function paintChrome(){
   const d = $("btnDraw");
   d.textContent = !has ? "等待連線" : left === 0 ? (isAdmin() ? "題目抽完了，重新洗牌" : "題目抽完了") : phase === "show" ? "下一題（幫我拉）" : "懶得拉，直接抽";
   d.disabled = !has || !connected || !me || busy || (left === 0 && !isAdmin());
-  // 用卡片跳過：作答者本人或管理員才能按，扣作答者的次數
+  // 用卡片跳過：只有作答者本人能按，扣自己的次數
   const s = $("btnSkip"), ans = answererOf(), left8 = ans && players[ans] ? players[ans].skips : 0;
   const mine = !!(me && ans === me.uid);
   if (phase !== "show" || !ans){ s.textContent = "用卡片跳過"; }
   else if (left8 <= 0){ s.textContent = mine ? "你的跳過卡用完了" : nickOf(ans) + " 的跳過卡用完了"; }
   else s.textContent = mine ? "用卡片跳過（剩 " + left8 + " 次）" : "用卡片跳過（" + nickOf(ans) + " 剩 " + left8 + " 次）";
-  s.disabled = !has || !connected || busy || phase !== "show" || state.cur == null || !ans || left8 <= 0 || !(mine || isAdmin());
+  s.disabled = !has || !connected || busy || phase !== "show" || state.cur == null || !ans || left8 <= 0 || !mine;
   // 抽過的題目：一般成員只看自己作答過的，管理員看全部
   const mineN = has ? visibleLog().length : 0, label = isAdmin() ? "抽過的題目" : "我答過的題目";
   $("btnHistory").disabled = mineN === 0;
@@ -698,7 +698,7 @@ function skipCard(){
     if (r.deck.cur == null || !last || last.n !== r.deck.cur) return false;
     const ans = last.by;
     if (!ans || !r.players[ans] || r.players[ans].skips <= 0) return false;
-    if (!(me.uid === ans || isAdmin())) return false;
+    if (me.uid !== ans) return false; // 只有抽到的人自己能用
     if (r.lock && !stale(r.lock)) return false;
     r.players[ans].skips -= 1;
     last.sk = true; // 用卡片跳過：這題作廢，不放回牌堆
@@ -836,7 +836,7 @@ function showJoin(step, err){
     const who = pendingMe || me;
     $("oathTitle").textContent = (started ? "" : "最後一步，") + who.nick;
     $("oathText").textContent = "今晚抽到的題目都要回答。每個人有 " + SKIPS + " 次用卡片跳過的機會，用完就要硬著頭皮答。"
-      + (who.uid === ADMIN_UID ? "你是管理員，可以重新洗牌，也可以幫大家按跳過。" : "");
+      + (who.uid === ADMIN_UID ? "你是管理員，可以重新洗牌。" : "");
     $("btnOath").textContent = "我發誓今晚說真話";
   }
 }
