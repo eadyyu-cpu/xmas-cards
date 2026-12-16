@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>研討會問題抽卡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* 版面：深松綠的夜裡慢慢飄雪，一根松枝掛著紙卡，往下拉進花圈翻出題目；紅色只給蝴蝶結、莓果和主按鈕 */
+  --pine:#1c3227; --pine-hi:#2b4a3a; --cream:#f3ead8; --dim:#b9c4b5; --paper:#f8f2e4; --ink:#2b2a24;
+  --berry:#a8362c; --berry-deep:#6e1f19; --leaf:#3f6b4f; --leaf-hi:#6f9b7c; --gold:#c9a45c;
+  --idle:#f3ead8; --t0:#d9d2c0; --t1:#9cc4a6; --t2:#e2c88a; --t3:#e39a90;
+  --serif:"Noto Serif TC","Songti TC","PMingLiU",serif; --latin:"Cormorant Garamond","Times New Roman",serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:radial-gradient(80% 70% at 50% 42%,var(--pine-hi) 0%,var(--pine) 62%,#14241c 100%) var(--pine);color:var(--cream);font-family:var(--serif);font-weight:500;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(2px 2px at 30px 40px,#fff,transparent 60%),radial-gradient(1.5px 1.5px at 140px 120px,#fff,transparent 60%),radial-gradient(2.5px 2.5px at 210px 30px,#fff,transparent 60%),radial-gradient(1.5px 1.5px at 90px 220px,#fff,transparent 60%),radial-gradient(2px 2px at 250px 190px,#fff,transparent 60%);background-size:280px 280px;animation:snow 22s linear infinite}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(1.2px 1.2px at 60px 80px,#fff,transparent 60%),radial-gradient(1px 1px at 170px 160px,#fff,transparent 60%),radial-gradient(1.3px 1.3px at 110px 20px,#fff,transparent 60%);background-size:200px 200px;animation:snow2 34s linear infinite}
+@keyframes snow{to{background-position:40px 560px}}
+@keyframes snow2{to{background-position:-30px 400px}}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;gap:clamp(6px,1.4vh,14px);padding:clamp(12px,2.2vh,22px) clamp(16px,4vw,40px) clamp(10px,2vh,20px);max-width:1100px;margin:0 auto}
+.top{position:relative;z-index:6;display:flex;align-items:flex-end;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
+.eyebrow{margin:0 0 4px;font-family:var(--latin);font-style:italic;font-size:clamp(14px,1.8vw,17px);color:var(--dim);letter-spacing:.04em}
+.top h1{margin:0;font-size:clamp(22px,3.2vw,32px);font-weight:700;letter-spacing:.14em;line-height:1.15;color:var(--cream)}
+.count{margin:6px 0 0;font-size:clamp(13px,1.6vw,15px);color:var(--dim);letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.count b{color:var(--cream);font-weight:700}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{min-height:44px;padding:0 14px;background:transparent;border:1px solid rgba(243,234,216,.4);border-radius:999px;font-size:clamp(14px,1.7vw,16px);letter-spacing:.06em}
+.ghost:active{background:rgba(243,234,216,.1)}
+.ghost:disabled{opacity:.4;cursor:default}
+.bar{position:relative;z-index:6;height:2px;background:rgba(243,234,216,.15);border-radius:1px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--cream);transition:width .4s ease}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(243,234,216,.22);font-size:clamp(13px,1.6vw,15px);color:var(--dim);letter-spacing:.04em}
+.chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.chip[data-ok="1"]::before{background:#8fd19e;box-shadow:0 0 6px #8fd19e}
+.chip[data-ok="0"]::before{background:#e39a90}
+</style>
+<div class="app">
+  <header class="top">
+    <div>
+      <p class="eyebrow">Merry Christmas · 209</p>
+      <h1>研討會問題</h1>
+      <p class="count" id="count">題庫 <b>137</b> 題 · 尚未有人犧牲</p>
+    </div>
+    <div class="tools">
+      <span class="chip" id="net" role="status">主機</span>
+      <button class="ghost" id="btnSound" type="button" aria-pressed="true">音效 開</button>
+      <button class="ghost" id="btnHistory" type="button" disabled>抽過的題目</button>
+      <button class="ghost" id="btnReset" type="button">重新洗牌</button>
+    </div>
+  </header>
+  <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+
+<style>
+.stage{flex:1;min-height:0;container-type:size;position:relative}
+.rig{--s:min(1cqh,.775cqw);--glow:var(--idle);--p:0;--dy:0px;position:absolute;inset:0}
+.rig[data-glow="0"]{--glow:var(--t0)}.rig[data-glow="1"]{--glow:var(--t1)}.rig[data-glow="2"]{--glow:var(--t2)}.rig[data-glow="3"]{--glow:var(--t3)}
+/* 松枝與蝴蝶結 */
+.garland{position:absolute;z-index:3;left:50%;top:0;width:calc(104*var(--s));height:calc(16*var(--s));transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 calc(.6*var(--s)) calc(1*var(--s)) rgba(0,0,0,.35))}
+.garland svg{display:block;width:100%;height:100%;overflow:visible}
+/* 拉卡路徑與花圈 */
+.track{position:absolute;z-index:1;left:50%;top:calc(30*var(--s));height:calc(28*var(--s));width:0;border-left:calc(.3*var(--s)) dashed rgba(243,234,216,.3)}
+.track::after{content:"";position:absolute;left:calc(-.3*var(--s));top:0;width:calc(.3*var(--s));height:calc(var(--p)*100%);background:var(--glow);opacity:.8}
+.seal{position:absolute;z-index:1;left:50%;top:calc(57*var(--s));width:calc(27*var(--s));aspect-ratio:1;transform:translateX(-50%);display:grid;place-items:center;color:var(--cream);font-weight:700;font-size:calc(2.9*var(--s));letter-spacing:.14em;text-indent:.14em}
+.seal svg{position:absolute;inset:0;width:100%;height:100%;transition:filter .2s}
+.seal span{position:relative}
+.seal .go{display:none}
+.rig.armed .seal svg{filter:drop-shadow(0 0 calc(2.6*var(--s)) var(--glow)) brightness(1.15)}
+.rig.armed .seal .go{display:inline}.rig.armed .seal .wait{display:none}
+.hint{position:absolute;z-index:1;left:0;right:0;top:calc(88*var(--s));margin:0;text-align:center;font-size:calc(3.6*var(--s));letter-spacing:.16em;color:var(--cream);opacity:.85}
+.hint.nudge{animation:nudge .4s}
+@keyframes nudge{30%{transform:translateY(calc(1.2*var(--s)))}60%{transform:translateY(calc(-.4*var(--s)))}}
+/* 答完之後的提示 */
+.next{position:absolute;z-index:5;left:calc(50% + 11*var(--s));top:calc(14*var(--s));display:none;align-items:center;gap:calc(1*var(--s));height:calc(6*var(--s));padding:0 calc(2.2*var(--s)) 0 calc(1.4*var(--s));border-radius:calc(.8*var(--s));background:var(--paper);color:var(--ink);font-size:calc(2.6*var(--s));letter-spacing:.08em;white-space:nowrap;box-shadow:0 calc(.4*var(--s)) calc(1.2*var(--s)) rgba(0,0,0,.3);pointer-events:none;animation:beckon 1.6s ease-in-out infinite}
+.next::before{content:"";border-block:calc(1*var(--s)) solid transparent;border-right:calc(1.4*var(--s)) solid var(--berry)}
+.rig[data-phase="show"][data-empty="0"]:not(.peekaway) .next{display:flex}
+@keyframes beckon{50%{transform:translateX(calc(-.8*var(--s)))}}
+/* 掛在松枝下、可以往下拉的紙卡 */
+.pull{position:absolute;z-index:2;left:50%;top:calc(5*var(--s));width:calc(16.5*var(--s));height:calc(23.5*var(--s));padding:0;transform:translate(-50%,var(--dy));transform-origin:50% 0;touch-action:none;cursor:grab;
+  border:0;border-radius:calc(1*var(--s));background:var(--paper);
+  box-shadow:0 0 calc(var(--p)*7*var(--s)) calc(var(--p)*1.6*var(--s)) var(--glow),0 calc(.8*var(--s)) calc(1.8*var(--s)) rgba(0,0,0,.4);
+  transition:transform .32s cubic-bezier(.3,1.4,.5,1),opacity .2s;animation:sway 3.2s ease-in-out infinite}
+.pull svg{display:block;width:100%;height:100%;pointer-events:none}
+@keyframes sway{0%,100%{rotate:-1.6deg}50%{rotate:1.6deg}}
+.pull.dragging{transition:none;cursor:grabbing;animation:none}
+.rig.remote .pull{transition:transform .09s linear;animation:none}
+.rig.auto .pull{transition:transform .7s cubic-bezier(.5,0,.85,.55);animation:none}
+.pull.gone{opacity:0;transform:translate(-50%,calc(-10*var(--s)));transition:none}
+.rig[data-empty="1"] .pull{display:none}
+.flash{position:fixed;inset:0;background:var(--cream);opacity:0;pointer-events:none;z-index:9}
+.flash.go{animation:flash .5s ease-out}
+@keyframes flash{0%{opacity:.22}100%{opacity:0}}
+</style>
+  <main class="stage">
+    <div class="rig" id="rig" data-phase="idle" data-empty="0">
+      <div class="track" aria-hidden="true"></div>
+      <div class="seal" id="seal" aria-hidden="true">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="40" fill="none" stroke="#2c5440" stroke-width="11"/>
+          <circle cx="50" cy="50" r="40" fill="none" stroke="#6f9b7c" stroke-width="3" stroke-dasharray="1.5 4.2" stroke-linecap="round"/>
+          <circle cx="50" cy="50" r="45" fill="none" stroke="#3f6b4f" stroke-width="2" stroke-dasharray="3 3.5" stroke-linecap="round"/>
+          <circle cx="50" cy="50" r="35" fill="none" stroke="#3f6b4f" stroke-width="2" stroke-dasharray="2.5 3.5" stroke-linecap="round"/>
+          <g fill="#a8362c"><circle cx="18" cy="34" r="3"/><circle cx="22" cy="30" r="2.4"/><circle cx="82" cy="34" r="3"/><circle cx="78" cy="30" r="2.4"/><circle cx="30" cy="84" r="2.6"/><circle cx="70" cy="84" r="2.6"/></g>
+          <path d="M50 10c-7-6-15-3-11 2 2 3 7 2 11-2Zm0 0c7-6 15-3 11 2-2 3-7 2-11-2Z" fill="#a8362c" stroke="#6e1f19" stroke-width=".8"/>
+          <circle cx="50" cy="10" r="2.2" fill="#6e1f19"/>
+        </svg>
+        <span class="wait">拉到這裡</span><span class="go">放開</span>
+      </div>
+      <p class="hint" id="hint" aria-live="polite">把卡片往下拉</p>
+      <button class="pull" id="pull" type="button" aria-label="抽一題：把卡片往下拉到花圈裡">
+        <svg viewBox="0 0 165 235" aria-hidden="true" fill="none">
+          <rect x="7" y="7" width="151" height="221" rx="4" stroke="#a8362c" stroke-width="2"/>
+          <rect x="12" y="12" width="141" height="211" rx="2" stroke="#3f6b4f" stroke-width="1"/>
+          <path d="M82.5 70 104 112h-12l16 30H94l18 32H53l18-32H57l16-30H61Z" stroke="#3f6b4f" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M82.5 56l3.2 6.6 7.2 1-5.2 5 1.2 7.2-6.4-3.4-6.4 3.4 1.2-7.2-5.2-5 7.2-1Z" fill="#c9a45c"/>
+          <path d="M77 174h11v10H77Z" stroke="#3f6b4f" stroke-width="2"/>
+          <text x="82.5" y="210" font-size="15" fill="#6b6556" text-anchor="middle" letter-spacing="4" font-family="Noto Serif TC,Songti TC,serif">往下拉</text>
+        </svg>
+      </button>
+      <span class="next" aria-hidden="true">答完換下一位，往下拉</span>
+      <div class="garland" aria-hidden="true">
+        <svg viewBox="0 0 520 80">
+          <defs>
+            <g id="sp" stroke-linecap="round"><path d="M0 0l-11-7M0 0l-13 1M0 0l-10 8M0 0l11-7M0 0l13 1M0 0l10 8M0 0v-13M0 0v12"/></g>
+          </defs>
+          <path d="M10 24Q260 64 510 24" fill="none" stroke="#4a3a28" stroke-width="3"/>
+          <g stroke="#24452f" stroke-width="3.4">
+            <use href="#sp" transform="translate(20 25) rotate(-20)"/><use href="#sp" transform="translate(60 31) rotate(15)"/><use href="#sp" transform="translate(100 36) rotate(-10)"/><use href="#sp" transform="translate(140 39) rotate(20)"/><use href="#sp" transform="translate(180 42) rotate(-15)"/><use href="#sp" transform="translate(220 43) rotate(10)"/>
+            <use href="#sp" transform="translate(300 43) rotate(-10)"/><use href="#sp" transform="translate(340 42) rotate(15)"/><use href="#sp" transform="translate(380 39) rotate(-20)"/><use href="#sp" transform="translate(420 36) rotate(10)"/><use href="#sp" transform="translate(460 31) rotate(-15)"/><use href="#sp" transform="translate(500 25) rotate(20)"/>
+          </g>
+          <g stroke="#5f8f6a" stroke-width="2.2">
+            <use href="#sp" transform="translate(40 28) rotate(30) scale(.8)"/><use href="#sp" transform="translate(80 34) rotate(-25) scale(.8)"/><use href="#sp" transform="translate(120 38) rotate(35) scale(.8)"/><use href="#sp" transform="translate(160 41) rotate(-30) scale(.8)"/><use href="#sp" transform="translate(200 43) rotate(25) scale(.8)"/>
+            <use href="#sp" transform="translate(320 43) rotate(-25) scale(.8)"/><use href="#sp" transform="translate(360 41) rotate(30) scale(.8)"/><use href="#sp" transform="translate(400 38) rotate(-35) scale(.8)"/><use href="#sp" transform="translate(440 34) rotate(25) scale(.8)"/><use href="#sp" transform="translate(480 28) rotate(-30) scale(.8)"/>
+          </g>
+          <g fill="#a8362c" stroke="#6e1f19" stroke-width=".8"><circle cx="92" cy="40" r="5"/><circle cx="101" cy="44" r="4"/><circle cx="168" cy="47" r="4.5"/><circle cx="352" cy="47" r="4.5"/><circle cx="419" cy="40" r="5"/><circle cx="428" cy="44" r="4"/></g>
+          <g fill="#a8362c" stroke="#6e1f19" stroke-width="1.2">
+            <path d="M256 48l-16 30 11-4 6 9 5-33Z"/><path d="M264 48l16 30-11-4-6 9-5-33Z"/>
+            <path d="M260 46c-30-24-54-10-42 8 8 10 28 4 42-8Z"/><path d="M260 46c30-24 54-10 42 8-8 10-28 4-42-8Z"/>
+          </g>
+          <circle cx="260" cy="46" r="7" fill="#8e2a22" stroke="#6e1f19" stroke-width="1.2"/>
+        </svg>
+      </div>
+
+<style>
+.card{position:absolute;z-index:4;left:50%;top:calc(31*var(--s));width:min(94cqw,calc(96*var(--s)));height:min(calc(100cqh - 34*var(--s)),calc(120*var(--s)));container-type:size;padding:calc(.7*var(--s));border-radius:calc(1.6*var(--s));color:var(--ink);
+  opacity:0;transform:translate(-50%,calc(2*var(--s)));pointer-events:none;transition:opacity .15s,transform .15s;
+  --accent:#7a7466;--frame:#cfc6b2;background:var(--frame);box-shadow:0 calc(1.4*var(--s)) calc(4*var(--s)) rgba(0,0,0,.45)}
+.card[data-tier="1"]{--accent:#3f6b4f;--frame:#8fb59a}
+.card[data-tier="2"]{--accent:#8f6a22;--frame:linear-gradient(135deg,#efd9a0,#b8914a 40%,#f2e0b0 62%,#a98236)}
+.card[data-tier="3"]{--accent:#9a2f26;--frame:linear-gradient(135deg,#efd9a0,#b8914a 40%,#f2e0b0 62%,#a98236);box-shadow:0 0 0 calc(.3*var(--s)) #9a2f26,0 calc(1.4*var(--s)) calc(4*var(--s)) rgba(0,0,0,.45),0 0 calc(5*var(--s)) rgba(227,154,144,.35)}
+.rig[data-phase="show"] .card{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.rig[data-phase="show"]:not(.still):not(.peekaway) .card{animation:rise .5s ease-out}
+.rig.peekaway .card{opacity:0;transform:translate(-50%,calc(1*var(--s)));pointer-events:none}
+@keyframes rise{from{opacity:0;transform:translate(-50%,calc(3*var(--s)))}to{opacity:1;transform:translate(-50%,0)}}
+.cin{--u:min(1cqw,1.57cqh);position:relative;height:100%;display:flex;flex-direction:column;gap:calc(1.6*var(--u));padding:calc(3.6*var(--u)) calc(6*var(--u)) calc(3.2*var(--u));border-radius:calc(1.2*var(--u));overflow:hidden;
+  background:radial-gradient(110% 90% at 50% 40%,#fdf9ef 0%,var(--paper) 60%,#efe5cf 100%);
+  box-shadow:inset 0 0 0 calc(1.4*var(--u)) var(--paper),inset 0 0 0 calc(1.6*var(--u)) var(--accent),inset 0 0 0 calc(2.2*var(--u)) var(--paper),inset 0 0 0 calc(2.35*var(--u)) color-mix(in srgb,var(--accent) 55%,transparent)}
+.sprig{position:absolute;width:calc(15*var(--u));height:calc(10*var(--u));pointer-events:none}
+.sprig.a{right:calc(3*var(--u));top:calc(3*var(--u))}
+.sprig.b{left:calc(3*var(--u));bottom:calc(3*var(--u));transform:rotate(180deg)}
+.chead{display:flex;align-items:baseline;gap:calc(1.6*var(--u));padding-right:calc(12*var(--u))}
+.badge{font-family:var(--latin);font-weight:600;font-size:calc(5*var(--u));line-height:1;letter-spacing:.06em;color:var(--accent)}
+.tname{font-size:calc(2.9*var(--u));letter-spacing:.16em;color:#5f5848}
+.stars{font-size:calc(2.2*var(--u));color:var(--accent);letter-spacing:.14em;white-space:nowrap}
+.no{display:block;margin-top:calc(-.6*var(--u));font-family:var(--latin);font-style:italic;font-size:calc(2.7*var(--u));color:#8a8270}
+.q{flex:1;min-height:0;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;line-height:1.5;letter-spacing:.04em;overflow-wrap:anywhere;text-wrap:balance;font-size:min(calc(var(--fw)*1cqw),calc(var(--fh)*1cqh))}
+.q.s1{--fw:11;--fh:13}.q.s2{--fw:9.2;--fh:10.4}.q.s3{--fw:7.8;--fh:8.4}.q.s4{--fw:6.7;--fh:7.1}
+.flavor{margin:0;display:flex;align-items:center;gap:calc(2*var(--u));font-size:calc(2.8*var(--u));color:#6b6556;line-height:1.4;text-align:center}
+.flavor::before,.flavor::after{content:"";flex:1;height:1px;background:color-mix(in srgb,var(--accent) 45%,transparent)}
+.flavor span{max-width:80%}
+</style>
+      <article class="card" id="card" data-tier="0">
+        <div class="cin">
+          <svg class="sprig a" viewBox="0 0 90 60" aria-hidden="true" fill="none" stroke-linecap="round">
+            <path d="M6 54C30 40 56 22 86 6" stroke="#4a3a28" stroke-width="2"/>
+            <g stroke="#3f6b4f" stroke-width="2.4"><path d="M22 45l-4-11M22 45l9 4M38 35l-4-11M38 35l9 4M54 25l-4-11M54 25l9 4M70 15l-4-11M70 15l9 4"/></g>
+            <g fill="#a8362c"><circle cx="30" cy="52" r="4"/><circle cx="38" cy="54" r="3.2"/></g>
+          </svg>
+          <svg class="sprig b" viewBox="0 0 90 60" aria-hidden="true" fill="none" stroke-linecap="round">
+            <path d="M6 54C30 40 56 22 86 6" stroke="#4a3a28" stroke-width="2"/>
+            <g stroke="#3f6b4f" stroke-width="2.4"><path d="M22 45l-4-11M22 45l9 4M38 35l-4-11M38 35l9 4M54 25l-4-11M54 25l9 4M70 15l-4-11M70 15l9 4"/></g>
+            <g fill="#a8362c"><circle cx="30" cy="52" r="4"/><circle cx="38" cy="54" r="3.2"/></g>
+          </svg>
+          <header>
+            <div class="chead">
+              <span class="badge" id="cBadge">N</span>
+              <span class="tname" id="cName"></span>
+              <span class="stars" id="cStars" aria-hidden="true"></span>
+            </div>
+            <span class="no" id="qNo"></span>
+          </header>
+          <p class="q s2" id="qText" aria-live="polite"></p>
+          <p class="flavor"><span id="cFlavor"></span></p>
+        </div>
+      </article>
+    </div>
+  </main>
+
+<style>
+.actions{position:relative;z-index:6;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.actions button{min-height:50px;border-radius:999px;font-size:clamp(16px,2vw,19px);letter-spacing:.1em;padding:0 clamp(18px,3vw,30px)}
+.primary{flex:1 1 240px;max-width:420px;background:var(--berry);color:var(--cream);border:0;font-weight:700;box-shadow:0 2px 0 var(--berry-deep)}
+.primary:active{transform:translateY(2px);box-shadow:none}
+.primary:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
+.second{flex:0 1 auto;background:transparent;border:1px solid rgba(243,234,216,.55)}
+.second:active{background:rgba(243,234,216,.1)}
+.second:disabled{opacity:.4;cursor:default}
+.odds{position:relative;z-index:6;margin:0;text-align:center;font-size:clamp(11px,1.4vw,13px);color:var(--dim);letter-spacing:.06em}
+</style>
+  <footer class="actions">
+    <button class="second" id="btnSkip" type="button" disabled>不敢答，放回牌堆</button>
+    <button class="primary" id="btnDraw" type="button">懶得拉，直接抽</button>
+  </footer>
+  <p class="odds">稀有度只是裝飾，四種各 25%，跟題目難易無關。</p>
+</div>
+<div class="flash" id="flash" aria-hidden="true"></div>
+
+<style>
+.join{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:rgba(14,26,20,.86);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.join[hidden]{display:none}
+.jcard{width:min(440px,100%);background:var(--paper);color:var(--ink);border-radius:16px;padding:28px 26px 24px;display:grid;gap:14px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.jcard .eyebrow{margin:0;color:#8a8270}
+.jcard h2{margin:0;font-size:26px;letter-spacing:.14em}
+.jcard p{margin:0;font-size:16px;line-height:1.7;color:#5f5848}
+.jcard button{min-height:52px;border-radius:999px;border:0;background:var(--berry);color:var(--cream);font-size:18px;font-weight:700;letter-spacing:.12em}
+</style>
+<div class="join" id="join">
+  <div class="jcard">
+    <p class="eyebrow">Merry Christmas · 209</p>
+    <h2 id="joinTitle">加入抽卡</h2>
+    <p id="joinText"></p>
+    <button id="btnJoin" type="button">加入</button>
+  </div>
+</div>
+
+<style>
+dialog{border:0;padding:0;background:var(--paper);color:var(--ink);border-radius:14px;width:min(560px,calc(100vw - 32px));max-height:min(80vh,720px);box-shadow:0 30px 80px rgba(0,0,0,.5);color-scheme:light;-webkit-user-select:text;user-select:text}
+dialog::backdrop{background:rgba(10,20,15,.6)}
+dialog[open]{display:flex;flex-direction:column}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1.5px solid var(--berry)}
+.dhead h2{margin:0;font-size:20px;font-weight:700;letter-spacing:.1em}
+.dbtn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #9a927f;background:transparent;font-size:16px}
+.dbtn.go{background:var(--berry);color:var(--cream);border-color:var(--berry);font-weight:700}
+.hlist{margin:0;padding:6px 20px 18px;list-style:none;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.hlist li{display:grid;grid-template-columns:3.2em 1fr;gap:12px;padding:12px 0;border-bottom:1px solid #e2d8c2;font-size:17px;line-height:1.55}
+.hlist .tag{font-family:var(--latin);font-weight:600;font-size:16px;padding-top:.2em}
+.hlist .tag[data-t="0"]{color:#7a7466}.hlist .tag[data-t="1"]{color:#3f6b4f}.hlist .tag[data-t="2"]{color:#8f6a22}.hlist .tag[data-t="3"]{color:#9a2f26}
+.hlist small{display:block;font-size:12.5px;color:#8a8270;letter-spacing:.06em}
+.hlist li.back-in{color:#8a8270}
+.cbody{padding:20px;font-size:18px;line-height:1.7;margin:0}
+.cfoot{display:flex;gap:12px;justify-content:flex-end;padding:0 20px 20px}
+</style>
+<dialog id="dlgHistory" aria-labelledby="hTitle">
+  <div class="dhead"><h2 id="hTitle">抽過的題目</h2><button class="dbtn" type="button" data-close>關閉</button></div>
+  <ol class="hlist" id="hList"></ol>
+</dialog>
+<dialog id="dlgReset" aria-labelledby="rTitle">
+  <div class="dhead"><h2 id="rTitle">重新洗牌？</h2></div>
+  <p class="cbody">全部 137 題會放回牌堆重新洗過，抽過的紀錄也會清空。</p>
+  <div class="cfoot"><button class="dbtn" type="button" data-close>先不要</button><button class="dbtn go" id="btnResetGo" type="button">重新洗牌</button></div>
+</dialog>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const QUESTIONS = [{"n": 1, "q": "如果可以和一位名人成為閨蜜或兄弟，你會選誰？"}, {"n": 2, "q": "相信一見鍾情嗎"}, {"n": 3, "q": "你會為了錢嫁給不愛的人嗎？"}, {"n": 4, "q": "如果人生可以重來一次，你會選哪個時刻？"}, {"n": 5, "q": "如果朋友同意，你會跟他的前任交往嗎？"}, {"n": 6, "q": "如果你的人生願望清單只能寫三件事，會是哪三件？"}, {"n": 7, "q": "說出你想從在場幾位身上學習的特質"}, {"n": 8, "q": "你寧願成為某個領域的頂尖專家，還是什麼都懂一點的通才"}, {"n": 9, "q": "如果要選一個地方住，你會選海邊還是山上？"}, {"n": 10, "q": "有沒有什麼上課想刪掉你的社群軟體，為什麼"}, {"n": 11, "q": "今年你（妳）有什麼感到很遺憾的事情嗎？（如沒有完成的事情）"}, {"n": 12, "q": "今年你（妳）有什麼感到很欣慰或開心的事情嗎？"}, {"n": 13, "q": "今年你感到最無奈的時刻是？"}, {"n": 14, "q": "對在場的一位說感謝的話"}, {"n": 15, "q": "你（妳）有沒有很常被誤解的個性或人格特質？"}, {"n": 16, "q": "當你突然發現相處很久的朋友，其實跟他個性不合，你會怎麼做？"}, {"n": 17, "q": "這學期研究室裡有誰不經意間幫過你，但對方可能不知道？"}, {"n": 18, "q": "歌單裡面最不敢讓大家知道的歌！（很土但我很愛的歌）"}, {"n": 19, "q": "最近三個google搜尋紀錄是什麼？"}, {"n": 20, "q": "最近一次在網路上看到的素人理想型（koc.kol…不能是idol）"}, {"n": 21, "q": "你有一件不能說的事情，若一定要選你會選擇告訴在場的誰？"}, {"n": 22, "q": "和尚端湯上塔，塔滑湯撒湯燙塔，請問：你最近一個問ai非課業的問題是甚麼？"}, {"n": 23, "q": "最近一個解不開的事情是什麼？"}, {"n": 24, "q": "對你來說「209」是什麼？（例如：家、辦公室）"}, {"n": 25, "q": "再給你回到碩一選擇的時候，你仍會選擇209嗎？(請所有人寫下答案後，一起公開)"}, {"n": 26, "q": "你最近一樣想買但捨不得或還沒買的物品是什麼？"}, {"n": 27, "q": "你讀研究所以來，覺得自己最失言的話是什麼？"}, {"n": 28, "q": "你覺得在場的人誰最單純？"}, {"n": 29, "q": "面對不明的危機，你會選擇在場的誰作為你的夥伴？"}, {"n": 30, "q": "你可以接受你的朋友跟你的兄弟姊妹在一起嗎？"}, {"n": 31, "q": "在場的人，誰跟你的思維最接近？"}, {"n": 32, "q": "在場的人，誰跟你的個性最接近？"}, {"n": 33, "q": "相信純友誼嗎？"}, {"n": 34, "q": "在一起會觀察哪些事"}, {"n": 35, "q": "希望另一半有哪三個特質"}, {"n": 36, "q": "喜歡一個人的外表跟感覺佔比分別多少"}, {"n": 37, "q": "可以接受自己朋友跟自己前任曖昧或在一起嗎"}, {"n": 38, "q": "覺得自己是戀愛腦嗎"}, {"n": 39, "q": "年上年下"}, {"n": 40, "q": "選喜歡還是適合"}, {"n": 41, "q": "感情中最難過的一次分手或吵架"}, {"n": 42, "q": "哪個點是踩到你會馬上下頭"}, {"n": 43, "q": "哪個點踩了一定分手"}, {"n": 44, "q": "有曾經想和哪個人結婚嗎"}, {"n": 45, "q": "過往喜歡的人接近理想型嗎"}, {"n": 46, "q": "精神出軌跟肉體出軌更不能接受哪個"}, {"n": 47, "q": "會原諒劈腿嗎"}, {"n": 48, "q": "你的男（女）朋友劈腿，劈腿對象是同性，你會更難過（或不爽）還是更還好？"}, {"n": 49, "q": "你理想中的愛情是甚麼樣的？"}, {"n": 50, "q": "情緒價值還是解決方法？"}, {"n": 51, "q": "在可以決定的情況下，會放手讓自己喜歡的人，去追或讓他跟他喜歡的人再一起嗎？"}, {"n": 52, "q": "假設要執行一個專案，你要如何分配在場所有人的工作？（例如：誰規劃、執行）"}, {"n": 53, "q": "如果今天你被在場的其中一人毒死了，你覺得兇手會是誰？"}, {"n": 54, "q": "如果今天在場有人死亡（即死亡的是你認為的兇手以外在場不特定人），你覺得兇手會是在場的誰？"}, {"n": 55, "q": "你的line釘選的三個是誰？"}, {"n": 56, "q": "你認為性愛可以分離嗎？"}, {"n": 57, "q": "你覺得喜歡上一個人會有甚麼樣的指標？（如會在意有關他的事情）"}, {"n": 58, "q": "有沒有懷疑過誰喜歡誰或誰對誰有興趣？(不限在場的人，但須為在場之人皆知道的)"}, {"n": 59, "q": "在場的人之中，誰是你最信任的人？"}, {"n": 60, "q": "在自己的個性中，有沒有什麼是你知道要改，但一直沒改的？"}, {"n": 61, "q": "曾經同時對不只一個人動心嗎"}, {"n": 62, "q": "現在想到前任是什麼感覺"}, {"n": 63, "q": "會跟前任聯絡嗎"}, {"n": 64, "q": "前任們是接近自己理想型的嗎"}, {"n": 65, "q": "AA還是全付"}, {"n": 66, "q": "在一起前要試車嗎"}, {"n": 67, "q": "臉還是身材"}, {"n": 68, "q": "分享一個跟朋友大吵的原因"}, {"n": 69, "q": "到目前的人生你最喜歡哪段時間"}, {"n": 70, "q": "會為了另一半改變嗎"}, {"n": 71, "q": "跟每個人告白一句話（稱讚也行"}, {"n": 72, "q": "選一個人罵一句話"}, {"n": 73, "q": "觀察期的雷點講三個"}, {"n": 74, "q": "能接受自己的朋友喜歡自己嗎"}, {"n": 75, "q": "有很好的異性朋友嗎"}, {"n": 76, "q": "另一伴生氣第一反應"}, {"n": 77, "q": "會怎麼哄另一伴 演繹一下"}, {"n": 78, "q": "偏好交圈內還是圈外"}, {"n": 79, "q": "你（抽到的人）右邊的人三項優點有什麼"}, {"n": 80, "q": "哪一刻會覺得這個人不能再當朋友了"}, {"n": 81, "q": "相信會有一輩子的朋友嗎"}, {"n": 82, "q": "像年下的年上 VS 像年上的年下"}, {"n": 83, "q": "如果一個人完全符合你的理想型，但你就是沒有心動的感覺，你會試著交往嗎？"}, {"n": 84, "q": "會介意兩個朋友是因為你認識的，結果最後他們更要好"}, {"n": 85, "q": "比較害怕被朋友討厭，還是被朋友遺忘"}, {"n": 86, "q": "你寧願被所有人喜歡卻沒有人真正了解你，還是只有一個人真正懂你？"}, {"n": 87, "q": "你比較害怕做錯決定，還是從來沒有做過決定？"}, {"n": 88, "q": "能接受有小團體的另一伴嗎"}, {"n": 89, "q": "如果你發現自己不愛另一半了，但對方對你很好，你會選擇分手嗎？"}, {"n": 90, "q": "你能接受沒有愛情，但彼此適合的婚姻嗎？"}, {"n": 91, "q": "如果你遇到一個非常喜歡的人，但對方不想結婚，你會繼續交往嗎？"}, {"n": 92, "q": "能接受situationship嗎"}, {"n": 93, "q": "你覺得愛一個人是本能，還是一種需要學習的能力？"}, {"n": 94, "q": "在場哪一個人最有可能改變你的價值觀？"}, {"n": 95, "q": "覺得自己最需要的是陪伴、肯定、自由，還是安全感？"}, {"n": 96, "q": "有沒有一個自己也無法解釋的堅持？"}, {"n": 97, "q": "覺得自己身上最大的感情地雷是什麼"}, {"n": 98, "q": "有堅決不交往的職業嗎"}, {"n": 99, "q": "如果另一半突然失去所有經濟能力，你願意照顧他多久？"}, {"n": 100, "q": "如果一個人願意為你改變所有缺點，你會因此愛上他嗎？"}, {"n": 101, "q": "如果朋友總是遲到，但其他方面都很好，你能忍受多久？"}, {"n": 102, "q": "你會因為彼此的生活階級或經濟能力差距越來越大，而逐漸疏遠朋友嗎？"}, {"n": 103, "q": "可以透過走捷徑成功的話你會做嗎"}, {"n": 104, "q": "如果另一半的收入是你的十倍，你會希望如何分攤生活費"}, {"n": 105, "q": "會選擇一份年薪300萬但每天工作10小時的工作嗎"}, {"n": 106, "q": "如果朋友突然變成網紅，你覺得你們的關係會改變嗎？"}, {"n": 107, "q": "發現你朋友的另一伴出軌，你會跟你朋友說嗎"}, {"n": 108, "q": "你最喜歡哪一種不需要花錢的快樂？"}, {"n": 109, "q": "會把同事當朋友嗎"}, {"n": 110, "q": "在正式職場中會給一般同事加IG嗎"}, {"n": 111, "q": "會介意自己的同學未來成為自己的主管嗎"}, {"n": 112, "q": "約會永遠遲到半小時VS約會永遠提早半小時催你"}, {"n": 113, "q": "能接受另一伴整形嗎"}, {"n": 114, "q": "有沒有一種你堅持很久的習慣其實很少人能做到"}, {"n": 115, "q": "如果你這一個月只能吃鹹食或甜食，你會怎麼選"}, {"n": 116, "q": "不考慮價格現在最想擁有的東西"}, {"n": 117, "q": "最近一年花過最貴的一筆是甚麼"}, {"n": 118, "q": "對一個人有興趣的話，你會怎麼做樣更認識他？"}, {"n": 119, "q": "請對在場一人發出靈魂拷問（任何問題均可）"}, {"n": 120, "q": "你最近三個的youtube的搜尋紀錄是什麼？"}, {"n": 121, "q": "前任發喜帖給你，你會出席嗎？"}, {"n": 122, "q": "你覺得在場的人誰是最果決的人？"}, {"n": 123, "q": "講一個任一在場的人曾讓你不爽的事"}, {"n": 124, "q": "你有心事的話，你第一個會跟在場的誰講？"}, {"n": 125, "q": "如果剩下一天能活，你會跟其他人說嗎？"}, {"n": 126, "q": "最受不了你右邊或左邊的人什麼事情？（擇一回答）"}, {"n": 127, "q": "你準備走進研究室，聽到裡面傳來聲音是在說你的壞話，你會怎麼做？A.直接走進去對質 B.裝沒事進去 C.不進去逕自離去 D.其他"}, {"n": 128, "q": "如果有下一次，你希望研究室可以辦什麼活動？（一天或一天以上活動都可以）"}, {"n": 129, "q": "除了致翰以外，你希望下一次誰當活動主揪或誰主辦？"}, {"n": 130, "q": "研究室的人裡面，你覺得誰對你積怨最深？"}, {"n": 131, "q": "追一個人花很久的時間，最終已確認無果，你會怎麼樣？"}, {"n": 132, "q": "4！=？"}, {"n": 133, "q": "如果你是主揪（辦）你會想辦什麼活動？"}, {"n": 134, "q": "如果在場的人大吵一架，你覺得會是誰？"}, {"n": 135, "q": "講述你從認識到喜歡一個人的歷程或sop？例如會怎麼接近這個人、觀察多久等"}, {"n": 136, "q": "會喜歡上跟自己消費觀完全不一樣的人嗎？"}, {"n": 137, "q": "會把研究室的單身男（女）性推薦給自己單身的朋友嗎？"}];
+const TOTAL = QUESTIONS.length;
+const BY_N = new Map(QUESTIONS.map(x => [x.n, x.q]));
+const KEY = "seminar-question-cards-host-v1", SOUND_KEY = "seminar-question-cards-sound";
+const $ = id => document.getElementById(id);
+const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const rig = $("rig"), pull = $("pull"), seal = $("seal"), hint = $("hint");
+const THRESHOLD = 0.7; // 卡片拉過這個比例放開才算抽
+const params = new URLSearchParams(location.search);
+const IS_HOST = params.has("host"); // iPad 用 ?host 開，當主機
+const MOCK = params.has("mock");    // 測試用：同一台電腦的分頁互相連線
+const ROOM = "lab209-xmas-07b825360a";
+let MY_ID = IS_HOST ? "host" : null;
+
+// 稀有度純屬裝飾，四種機率相同
+const TIERS = [
+  { k: "N", name: "一雙普通的襪子", stars: 1, lines: ["聖誕老人只帶了這題，還是要答。", "普通的襪子，普通地回答就好。", "不是每份禮物都驚喜，但都要拆。"] },
+  { k: "R", name: "一杯熱可可", stars: 2, lines: ["暖暖的一題，慢慢說。", "熱可可配真心話，剛剛好。", "不燙口，請放心回答。"] },
+  { k: "SR", name: "金色鈴鐺", stars: 3, lines: ["鈴鐺響了，大家都在聽。", "聽說抽到金色的人今晚要說實話。", "叮叮噹，輪到你了。"] },
+  { k: "SSR", name: "聖誕奇蹟", stars: 4, lines: ["聖誕奇蹟降臨，全場安靜聽你說。", "奇蹟都出現了，不答說不過去。", "今年最稀有的一題，交給你了。"] }
+];
+
+// state 只有主機說了算：pile = 還沒抽的題號（最後一個是牌頂）; log = 抽過的 [{n, back, r}]; cur = 目前這題
+let state = null, phase = "idle", pending = null, drag = null, travel = 0, curDy = 0, timers = [];
+let lockBy = null, glowTier = null, online = 1, connected = IS_HOST, peerOk = false, netErr = "", started = false;
+let dragger = null, autoTimer = null, lastSend = 0, dropWait = null, lastMoved = false, netKick = null;
+const guests = new Set();
+const net = { toHost(){}, toAll(){}, toPeer(){} };
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+
+function rand(n){
+  if (window.crypto && crypto.getRandomValues){
+    const a = new Uint32Array(1), lim = Math.floor(0x100000000 / n) * n;
+    do { crypto.getRandomValues(a); } while (a[0] >= lim);
+    return a[0] % n;
+  }
+  return Math.floor(Math.random() * n);
+}
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function fresh(){ return { pile: shuffle(QUESTIONS.map(x => x.n)), log: [], cur: null }; }
+function valid(s){
+  if (!s || !Array.isArray(s.pile) || !Array.isArray(s.log)) return false;
+  const seen = new Set();
+  for (const n of s.pile){ if (!BY_N.has(n) || seen.has(n)) return false; seen.add(n); }
+  if (s.cur != null){ if (!BY_N.has(s.cur) || seen.has(s.cur)) return false; seen.add(s.cur); }
+  for (const e of s.log){ if (!e || !BY_N.has(e.n)) return false; if (!e.back) seen.add(e.n); }
+  return seen.size === TOTAL;
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+function load(){ try { const s = JSON.parse(localStorage.getItem(KEY)); return valid(s) ? s : null; } catch (e) { return null; } }
+function tierOf(e){ return Number.isInteger(e.r) && e.r >= 0 && e.r <= 3 ? e.r : (e.n * 7) % 4; }
+function curEntry(){ const e = state.log[state.log.length - 1]; return e && e.n === state.cur ? e : { n: state.cur }; }
+function ensurePending(){ const top = state.pile[state.pile.length - 1]; if (!pending || pending.n !== top) pending = { n: top, r: rand(4) }; return pending; }
+const pad = n => String(n).padStart(3, "0");
+function sizeClass(q){ const L = q.length; return L <= 10 ? "s1" : L <= 22 ? "s2" : L <= 40 ? "s3" : "s4"; }
+function answered(){ return state.log.filter(e => !e.back).length; }
+
+// 音效：用 WebAudio 現場合成的輕鈴聲，沒有外部檔案
+const sfx = (() => {
+  let ctx = null, on = true, pullOsc = null, pullGain = null;
+  try { on = localStorage.getItem(SOUND_KEY) !== "off"; } catch (e) {}
+  function ac(){
+    if (!on) return null;
+    try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === "suspended") ctx.resume(); return ctx; } catch (e) { return null; }
+  }
+  function bell(f, t0, g){
+    const c = ac(); if (!c) return;
+    try {
+      const t = c.currentTime + t0;
+      [[1, g], [2.76, g * .25]].forEach(([m, gg]) => {
+        const o = c.createOscillator(), a = c.createGain();
+        o.type = "sine"; o.frequency.value = f * m;
+        a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(gg, t + 0.01); a.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+        o.connect(a); a.connect(c.destination); o.start(t); o.stop(t + 1.3);
+      });
+    } catch (e) {}
+  }
+  function stopPull(){ try { if (pullOsc) pullOsc.stop(); } catch (e) {} pullOsc = pullGain = null; }
+  return {
+    get on(){ return on; },
+    prime(){ ac(); },
+    toggle(){ on = !on; if (!on) stopPull(); try { localStorage.setItem(SOUND_KEY, on ? "on" : "off"); } catch (e) {} if (on) bell(880, 0, .08); return on; },
+    startPull(){
+      stopPull(); const c = ac(); if (!c) return;
+      try { pullOsc = c.createOscillator(); pullGain = c.createGain(); pullOsc.type = "sine"; pullOsc.frequency.value = 220; pullGain.gain.value = .0001; pullOsc.connect(pullGain); pullGain.connect(c.destination); pullOsc.start(); } catch (e) { pullOsc = pullGain = null; }
+    },
+    setPull(p){ if (!pullOsc || !ctx) return; try { pullOsc.frequency.setTargetAtTime(220 + p * 440, ctx.currentTime, .04); pullGain.gain.setTargetAtTime(p > .02 ? .025 : .0001, ctx.currentTime, .04); } catch (e) {} },
+    stopPull,
+    reveal(t){
+      const notes = [[659, 523], [523, 659, 784], [523, 659, 784, 1047], [523, 659, 784, 1047, 1319, 1568]][t];
+      notes.forEach((f, i) => bell(f, i * .11, .09));
+    }
+  };
+})();
+
+/* ---------- 畫面 ---------- */
+function paintCard(){
+  if (!state || state.cur == null) return;
+  const e = curEntry(), t = tierOf(e), T = TIERS[t], q = BY_N.get(e.n);
+  $("card").dataset.tier = t; rig.dataset.tier = t;
+  $("cBadge").textContent = T.k; $("cName").textContent = T.name; $("qNo").textContent = "No. " + pad(e.n);
+  $("cStars").textContent = "✦".repeat(T.stars);
+  const p = $("qText"); p.textContent = q; p.className = "q " + sizeClass(q);
+  $("cFlavor").textContent = T.lines[e.n % T.lines.length];
+}
+function netText(){
+  if (!started) return IS_HOST ? "主機" : "尚未加入";
+  if (IS_HOST) return peerOk ? "主機 · " + online + " 人在線" : (netErr || "主機啟動中…");
+  return connected ? "已連上 iPad · " + online + " 人在線" : (netErr || "連線中…");
+}
+function paintChrome(){
+  const has = !!state, left = has ? state.pile.length : 0, logLen = has ? state.log.length : 0, done = has ? answered() : 0;
+  const busy = !!lockBy || phase === "auto" || !!dropWait;
+  $("count").innerHTML = !has ? "等待 iPad 主機…" : logLen === 0 ? "題庫 <b>" + TOTAL + "</b> 題 · 尚未有人犧牲"
+    : left === 0 ? "題庫 <b>" + TOTAL + "</b> 題 · <b>全部抽完了</b>"
+    : "已抽 <b>" + done + "</b> 題 · 題庫剩 <b>" + left + "</b> 題";
+  $("barFill").style.width = (done / TOTAL * 100) + "%";
+  const d = $("btnDraw");
+  d.textContent = !has ? "等待連線" : left === 0 ? (IS_HOST ? "題目抽完了，重新洗牌" : "題目抽完了") : phase === "show" ? "下一題（幫我拉）" : "懶得拉，直接抽";
+  d.disabled = !has || !connected || busy || (left === 0 && !IS_HOST);
+  $("btnSkip").disabled = !has || !connected || busy || phase !== "show" || state.cur == null || left === 0;
+  $("btnHistory").disabled = logLen === 0;
+  $("btnHistory").textContent = logLen ? "抽過的題目 " + logLen : "抽過的題目";
+  $("btnSound").textContent = sfx.on ? "音效 開" : "音效 關";
+  $("btnSound").setAttribute("aria-pressed", String(sfx.on));
+  rig.dataset.empty = !has || left === 0 ? "1" : "0";
+  if (!drag) hint.textContent = !has || left === 0 ? "" : lockBy && lockBy !== MY_ID ? "有人正在拉卡片…" : "把卡片往下拉";
+  const n = $("net"); n.textContent = netText();
+  n.dataset.ok = !started ? "" : (IS_HOST ? peerOk : connected) ? "1" : "0";
+}
+function nudge(msg){
+  if (!msg) return;
+  hint.textContent = msg; hint.classList.remove("nudge"); void hint.offsetWidth; hint.classList.add("nudge");
+}
+function measure(){
+  const a = pull.getBoundingClientRect(), b = seal.getBoundingClientRect();
+  travel = Math.max(40, (b.top + b.height / 2) - (a.top + a.height / 2) + curDy);
+}
+function setPull(dy){
+  curDy = dy;
+  const p = travel ? Math.min(1, dy / travel) : 0;
+  rig.style.setProperty("--dy", dy + "px"); rig.style.setProperty("--p", p.toFixed(3));
+  if (p > 0.45 && glowTier != null) rig.dataset.glow = glowTier; else delete rig.dataset.glow;
+  rig.classList.toggle("armed", p >= THRESHOLD);
+  return p;
+}
+function showReveal(){
+  clearTimers(); clearTimeout(dropWait); dropWait = null; sfx.stopPull(); drag = null;
+  phase = "show"; paintCard();
+  pull.classList.add("gone"); pull.classList.remove("dragging");
+  rig.classList.remove("peekaway", "auto", "still", "remote"); glowTier = null; setPull(0);
+  rig.dataset.phase = "show";
+  if (!reduce){ const f = $("flash"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
+  sfx.reveal(tierOf(curEntry()));
+  later(() => pull.classList.remove("gone"), reduce ? 0 : 520); // 下一張重新掛上松枝
+}
+function showRest(){
+  clearTimers(); clearTimeout(dropWait); dropWait = null; sfx.stopPull(); drag = null;
+  pull.classList.remove("gone", "dragging"); rig.classList.remove("peekaway", "auto", "remote", "armed"); rig.classList.add("still");
+  glowTier = null; setPull(0);
+  if (state && state.cur != null && phase === "show"){ paintCard(); rig.dataset.phase = "show"; }
+  else { rig.dataset.phase = "idle"; delete rig.dataset.tier; }
+}
+function runAutoVisual(){
+  phase = "auto";
+  if (reduce) return;
+  measure(); rig.classList.remove("remote", "still"); rig.classList.add("auto", "peekaway");
+  void pull.offsetWidth; setPull(travel); delete rig.dataset.glow; rig.classList.remove("armed");
+  later(() => { if (glowTier != null) rig.dataset.glow = glowTier; rig.classList.add("armed"); }, 380);
+}
+function cancelLocalDrag(msg){
+  drag = null; pull.classList.remove("dragging"); sfx.stopPull();
+  rig.classList.remove("peekaway"); setPull(0); nudge(msg);
+}
+
+/* ---------- 每一台都會收到的訊息（主機自己也走這裡） ---------- */
+function onMsg(m){
+  if (!m || typeof m !== "object") return;
+  if (m.t === "sync"){
+    if (!valid(m.s)) return;
+    const first = !state;
+    state = m.s; phase = m.ph === "show" && state.cur != null ? "show" : "idle";
+    online = m.on | 0 || online; lockBy = null;
+    if (m.ev === "reveal" && !first) showReveal(); else showRest();
+    paintChrome(); return;
+  }
+  if (m.t === "online"){ online = m.on | 0 || 1; paintChrome(); return; }
+  if (m.t === "deny"){ if (drag) cancelLocalDrag("等一下，還沒輪到你"); paintChrome(); return; }
+  if (m.t === "lock"){
+    lockBy = typeof m.by === "string" ? m.by : null;
+    glowTier = Number.isInteger(m.g) && m.g >= 0 && m.g <= 3 ? m.g : null;
+    if (lockBy && lockBy !== MY_ID){
+      if (drag) cancelLocalDrag("有人搶先了");
+      measure(); rig.classList.remove("still"); rig.classList.add("peekaway", "remote");
+    } else if (!lockBy && !drag && !dropWait && phase !== "auto"){
+      rig.classList.remove("peekaway", "remote"); setPull(0);
+    }
+    paintChrome(); return;
+  }
+  if (m.t === "drag"){
+    if (m.by === MY_ID || drag) return;
+    if (!travel) measure();
+    rig.classList.remove("still"); rig.classList.add("peekaway", "remote");
+    setPull(Math.max(0, Math.min(1.06, +m.p || 0)) * travel); return;
+  }
+  if (m.t === "auto"){
+    glowTier = Number.isInteger(m.g) && m.g >= 0 && m.g <= 3 ? m.g : null;
+    runAutoVisual(); paintChrome(); return;
+  }
+}
+
+/* ---------- 只有主機執行：裁決大家送來的動作 ---------- */
+function syncMsg(ev){ return { t: "sync", s: state, ph: phase === "show" ? "show" : "idle", on: online, ev: ev || null }; }
+function bcastAll(m){ net.toAll(m); onMsg(m); }
+function hostAct(from, a){
+  if (!IS_HOST || !a || typeof a !== "object" || !state) return;
+  const canGo = state.pile.length > 0 && phase !== "auto";
+  switch (a.t){
+    case "grab":
+      if (!canGo || (dragger && dragger !== from)){ if (from === "host") onMsg({ t: "deny" }); else net.toPeer(from, { t: "deny" }); return; }
+      dragger = from; bcastAll({ t: "lock", by: from, g: ensurePending().r }); return;
+    case "drag":
+      if (dragger !== from) return;
+      bcastAll({ t: "drag", by: from, p: Math.max(0, Math.min(1.06, +a.p || 0)) }); return;
+    case "drop":
+      if (dragger !== from) return;
+      dragger = null;
+      if ((+a.p || 0) >= THRESHOLD) hostCommit(); else bcastAll({ t: "lock", by: null }); return;
+    case "auto":
+      if (dragger || !canGo) return;
+      dragger = "auto"; bcastAll({ t: "auto", g: ensurePending().r });
+      autoTimer = setTimeout(hostCommit, reduce ? 0 : 760); return;
+    case "skip":
+      if (dragger || phase !== "show" || state.cur == null || state.pile.length === 0) return;
+      { const put = state.cur, last = state.log[state.log.length - 1];
+        if (last && last.n === put) last.back = true;
+        // 放回牌堆的隨機位置，但不放在牌頂（不會馬上又抽到同一題）
+        state.pile.splice(rand(state.pile.length), 0, put);
+        state.cur = null; phase = "idle"; save(); bcastAll(syncMsg("skip")); }
+      return;
+  }
+}
+function hostCommit(){
+  clearTimeout(autoTimer); autoTimer = null;
+  if (!state.pile.length){ dragger = null; return; }
+  const pd = ensurePending();
+  state.cur = state.pile.pop(); state.log.push({ n: state.cur, back: false, r: pd.r });
+  pending = null; dragger = null; phase = "show"; save();
+  bcastAll(syncMsg("reveal"));
+}
+function hostReset(){
+  clearTimeout(autoTimer); autoTimer = null;
+  state = fresh(); pending = null; dragger = null; phase = "idle"; save();
+  bcastAll(syncMsg("reset"));
+}
+function hostJoin(id){
+  guests.add(id); online = guests.size + 1;
+  net.toPeer(id, syncMsg(null));
+  if (dragger && dragger !== "auto") net.toPeer(id, { t: "lock", by: dragger, g: pending ? pending.r : null });
+  bcastAll({ t: "online", on: online });
+}
+function hostLeave(id){
+  if (!guests.delete(id)) return;
+  online = guests.size + 1;
+  if (dragger === id){ dragger = null; bcastAll({ t: "lock", by: null }); }
+  bcastAll({ t: "online", on: online });
+}
+function send(a){ if (IS_HOST) hostAct("host", a); else net.toHost(a); }
+
+/* ---------- 連線：點對點（PeerJS），iPad 的固定名稱就是房間 ---------- */
+function startHostPeer(){
+  if (!window.Peer){ netErr = "同步服務載入失敗，現在只能單機玩"; paintChrome(); return; }
+  const conns = new Map();
+  let peer = null;
+  function boot(){
+    try { peer = new Peer(ROOM, { debug: 0 }); } catch (e) { netErr = "同步服務啟動失敗，重試中…"; paintChrome(); setTimeout(boot, 4000); return; }
+    peer.on("open", () => { peerOk = true; netErr = ""; paintChrome(); });
+    peer.on("connection", conn => {
+      conn.on("open", () => { const old = conns.get(conn.peer); conns.set(conn.peer, conn); if (old && old !== conn) try { old.close(); } catch (e) {} hostJoin(conn.peer); });
+      conn.on("data", d => hostAct(conn.peer, d));
+      const gone = () => { if (conns.get(conn.peer) === conn){ conns.delete(conn.peer); hostLeave(conn.peer); } };
+      conn.on("close", gone); conn.on("error", gone);
+    });
+    peer.on("disconnected", () => {
+      peerOk = false; netErr = "連線服務中斷，重試中…"; paintChrome();
+      setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) {} }, 1500);
+    });
+    peer.on("error", err => {
+      const t = err && err.type;
+      if (["unavailable-id", "server-error", "socket-error", "socket-closed", "network"].includes(t)){
+        peerOk = false;
+        netErr = t === "unavailable-id" ? "主機名稱還被佔用，重試中…（只能有一台開主機連結）" : "連線服務中斷，重試中…";
+        paintChrome();
+        try { peer.destroy(); } catch (e) {}
+        setTimeout(boot, 4000);
+      }
+    });
+  }
+  boot();
+  net.toAll = m => { for (const c of conns.values()){ try { c.send(m); } catch (e) {} } };
+  net.toPeer = (id, m) => { const c = conns.get(id); if (c) try { c.send(m); } catch (e) {} };
+}
+function startGuestPeer(){
+  if (!window.Peer){ netErr = "同步服務載入失敗，請重新整理"; paintChrome(); return; }
+  let peer = null, conn = null, retry = null, openTimer = null;
+  const again = ms => { clearTimeout(retry); retry = setTimeout(dial, ms); };
+  function lost(msg){ connected = false; lockBy = null; netErr = msg; if (drag) cancelLocalDrag(""); paintChrome(); }
+  function dial(){
+    if (!peer || peer.destroyed){ boot(); return; }
+    if (peer.disconnected){ try { peer.reconnect(); } catch (e) {} again(3000); return; }
+    try { if (conn) conn.close(); } catch (e) {}
+    const c = peer.connect(ROOM, { reliable: true }); conn = c;
+    clearTimeout(openTimer);
+    openTimer = setTimeout(() => { if (conn === c && !connected){ try { c.close(); } catch (e) {} lost("找不到 iPad 主機，重試中…"); again(1500); } }, 9000);
+    c.on("open", () => { if (conn !== c) return; clearTimeout(openTimer); connected = true; netErr = ""; paintChrome(); });
+    c.on("data", onMsg);
+    const closed = () => { if (conn !== c) return; conn = null; lost("和 iPad 斷線了，重新連線中…"); again(2500); };
+    c.on("close", closed); c.on("error", closed);
+  }
+  function boot(){
+    try { peer = new Peer({ debug: 0 }); } catch (e) { lost("同步服務啟動失敗，重試中…"); again(4000); return; }
+    peer.on("open", id => { MY_ID = id; dial(); });
+    peer.on("error", err => {
+      const t = err && err.type;
+      if (t === "peer-unavailable"){ lost("找不到 iPad 主機（iPad 要開著主機頁面），重試中…"); again(3000); }
+      else if (["network", "server-error", "socket-error", "socket-closed"].includes(t)){ lost("連線服務中斷，重試中…"); try { peer.destroy(); } catch (e) {} peer = null; again(4000); }
+    });
+    peer.on("disconnected", () => { setTimeout(() => { try { if (peer && !peer.destroyed) peer.reconnect(); } catch (e) {} }, 1500); });
+  }
+  boot();
+  netKick = () => { if (!connected) again(0); };
+  net.toHost = m => { if (conn && connected) try { conn.send(m); } catch (e) {} };
+}
+// 測試用：同一台電腦的分頁用 BroadcastChannel 模擬連線
+function startMock(){
+  const ch = new BroadcastChannel("xmas-mock-" + ROOM);
+  const clone = m => JSON.parse(JSON.stringify(m));
+  if (IS_HOST){
+    peerOk = true;
+    ch.onmessage = e => {
+      const d = e.data || {}; if (d.to !== "host") return;
+      if (d.k === "hello") hostJoin(d.from);
+      else if (d.k === "bye") hostLeave(d.from);
+      else if (d.k === "msg" && guests.has(d.from)) hostAct(d.from, d.m);
+    };
+    net.toAll = m => ch.postMessage({ to: "*", k: "msg", m: clone(m) });
+    net.toPeer = (id, m) => ch.postMessage({ to: id, k: "msg", m: clone(m) });
+    ch.postMessage({ to: "*", k: "hostup" });
+  } else {
+    MY_ID = "g" + Math.random().toString(36).slice(2, 8);
+    ch.onmessage = e => {
+      const d = e.data || {};
+      if (d.k === "hostup"){ ch.postMessage({ to: "host", from: MY_ID, k: "hello" }); return; }
+      if (d.to !== "*" && d.to !== MY_ID) return;
+      if (d.k === "msg"){ if (!connected){ connected = true; netErr = ""; } onMsg(d.m); }
+    };
+    net.toHost = m => ch.postMessage({ to: "host", from: MY_ID, k: "msg", m: clone(m) });
+    ch.postMessage({ to: "host", from: MY_ID, k: "hello" });
+    addEventListener("pagehide", () => ch.postMessage({ to: "host", from: MY_ID, k: "bye" }));
+  }
+}
+
+/* ---------- 手指拉卡片 ---------- */
+function canPullHere(){ return connected && state && state.pile.length > 0 && phase !== "auto" && !dropWait && (!lockBy || lockBy === MY_ID); }
+pull.addEventListener("pointerdown", e => {
+  if (drag || (e.button != null && e.button > 0)) return;
+  if (!canPullHere()){ if (lockBy && lockBy !== MY_ID) nudge("有人正在拉卡片…"); return; }
+  drag = { id: e.pointerId, y0: e.clientY - curDy, moved: false };
+  try { pull.setPointerCapture(e.pointerId); } catch (err) {}
+  measure(); pull.classList.add("dragging"); rig.classList.remove("remote", "still"); rig.classList.add("peekaway");
+  sfx.startPull(); lastSend = 0; send({ t: "grab" });
+});
+pull.addEventListener("pointermove", e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dy = Math.max(0, Math.min(travel * 1.06, e.clientY - drag.y0));
+  if (dy > 6) drag.moved = true;
+  const p = setPull(dy); sfx.setPull(p);
+  const now = performance.now();
+  if (now - lastSend > 45){ lastSend = now; send({ t: "drag", p }); }
+});
+function endDrag(e){
+  if (!drag || e.pointerId !== drag.id) return;
+  const p = travel ? curDy / travel : 0, moved = drag.moved;
+  drag = null; lastMoved = moved; pull.classList.remove("dragging"); sfx.stopPull();
+  if (e.type === "pointerup" && p >= THRESHOLD){
+    // 等主機決定；主機沒回應就把卡片放回去
+    if (!IS_HOST) dropWait = setTimeout(() => { dropWait = null; showRest(); paintChrome(); }, 5000);
+    send({ t: "drop", p }); return;
+  }
+  send({ t: "drop", p: 0 });
+  rig.classList.remove("peekaway"); setPull(0);
+  if (moved) nudge("拉到花圈裡再放開");
+}
+pull.addEventListener("pointerup", endDrag);
+pull.addEventListener("pointercancel", endDrag);
+// 用鍵盤按下這張卡等於直接抽；用手指只點不拉則提醒要用拉的
+pull.addEventListener("click", e => {
+  if (e.detail === 0){ if (canPullHere()) send({ t: "auto" }); return; }
+  if (lastMoved || !canPullHere()) return;
+  nudge("用拉的，往下拉到花圈裡");
+});
+
+function openHistory(){
+  if (!state) return;
+  const ol = $("hList"); ol.textContent = "";
+  for (let i = state.log.length - 1; i >= 0; i--){
+    const e = state.log[i], t = tierOf(e), li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("span"), s = document.createElement("small");
+    a.className = "tag"; a.dataset.t = t; a.textContent = TIERS[t].k;
+    s.textContent = "No. " + pad(e.n) + (e.back ? " · 已放回牌堆" : "");
+    b.append(s, BY_N.get(e.n));
+    if (e.back) li.className = "back-in";
+    li.append(a, b); ol.append(li);
+  }
+  $("dlgHistory").showModal(); ol.scrollTop = 0;
+}
+
+$("btnDraw").addEventListener("click", () => {
+  if (!state) return;
+  if (state.pile.length === 0){ if (IS_HOST) $("dlgReset").showModal(); return; }
+  send({ t: "auto" });
+});
+$("btnSkip").addEventListener("click", () => send({ t: "skip" }));
+$("btnHistory").addEventListener("click", openHistory);
+$("btnSound").addEventListener("click", () => { sfx.toggle(); paintChrome(); });
+$("btnReset").hidden = !IS_HOST;
+$("btnReset").addEventListener("click", () => { if (!state || state.log.length === 0) hostReset(); else $("dlgReset").showModal(); });
+$("btnResetGo").addEventListener("click", () => { $("dlgReset").close(); hostReset(); });
+document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
+document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));
+
+/* ---------- 開場：主機防休眠；點一下同時開啟音效 ---------- */
+let wakeLock = null;
+async function keepAwake(){ try { if ("wakeLock" in navigator && document.visibilityState === "visible") wakeLock = await navigator.wakeLock.request("screen"); } catch (e) {} }
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible" || !started) return;
+  if (IS_HOST) keepAwake(); else if (netKick) netKick();
+});
+$("joinTitle").textContent = IS_HOST ? "這台是主機" : "加入抽卡";
+$("joinText").textContent = IS_HOST
+  ? "其他人的手機會連到這台。聚會期間請讓這個畫面一直開著，並把 iPad 的自動鎖定關掉。"
+  : "連上 iPad 之後，大家的畫面會同步。誰都可以把卡片往下拉。";
+$("btnJoin").textContent = IS_HOST ? "開始當主機" : "加入";
+$("btnJoin").addEventListener("click", () => {
+  sfx.prime(); $("join").hidden = true; started = true;
+  if (IS_HOST) keepAwake();
+  if (MOCK) startMock(); else if (IS_HOST) startHostPeer(); else startGuestPeer();
+  paintChrome();
+});
+if (IS_HOST){ state = load() || fresh(); if (state.cur != null) phase = "show"; showRest(); }
+paintChrome();
+</script>
+</body>
+</html>
