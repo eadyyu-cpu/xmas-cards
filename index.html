@@ -31,7 +31,7 @@ button:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
 <body>
 
 <style>
-.app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;gap:clamp(6px,1.4vh,14px);padding:clamp(12px,2.2vh,22px) clamp(16px,4vw,40px) clamp(10px,2vh,20px);max-width:1100px;margin:0 auto}
+.app{position:relative;z-index:1;height:100%;height:100dvh;display:flex;flex-direction:column;gap:clamp(6px,1.4vh,14px);padding:clamp(12px,2.2vh,22px) clamp(16px,4vw,40px) clamp(10px,2vh,20px);max-width:1100px;margin:0 auto}
 .top{position:relative;z-index:6;display:flex;align-items:flex-end;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
 .eyebrow{margin:0 0 4px;font-family:var(--latin);font-style:italic;font-size:clamp(14px,1.8vw,17px);color:var(--dim);letter-spacing:.04em}
 .top h1{margin:0;font-size:clamp(22px,3.2vw,32px);font-weight:700;letter-spacing:.14em;line-height:1.15;color:var(--cream)}
@@ -45,6 +45,7 @@ button:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
 .ghost:disabled{opacity:.4;cursor:default}
 .bar{position:relative;z-index:6;height:2px;background:rgba(243,234,216,.15);border-radius:1px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--cream);transition:width .4s ease}
+@media (max-width:600px){.ghost,.chip{min-height:40px;padding:0 12px;font-size:14px}.tools{gap:6px}}
 .chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(243,234,216,.22);font-size:clamp(13px,1.6vw,15px);color:var(--dim);letter-spacing:.04em}
 .chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold)}
 .chip[data-ok="1"]::before{background:#8fd19e;box-shadow:0 0 6px #8fd19e}
@@ -70,7 +71,7 @@ button:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
 
 <style>
 .stage{flex:1;min-height:0;container-type:size;position:relative}
-.rig{--s:min(1cqh,.775cqw);--glow:var(--idle);--p:0;--dy:0px;position:absolute;inset:0}
+.rig{--s:min(1cqh,.94cqw);--glow:var(--idle);--p:0;--dy:0px;position:absolute;inset:0}
 .rig[data-glow="0"]{--glow:var(--t0)}.rig[data-glow="1"]{--glow:var(--t1)}.rig[data-glow="2"]{--glow:var(--t2)}.rig[data-glow="3"]{--glow:var(--t3)}
 /* 松枝與蝴蝶結 */
 .garland{position:absolute;z-index:3;left:50%;top:0;width:calc(104*var(--s));height:calc(16*var(--s));transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 calc(.6*var(--s)) calc(1*var(--s)) rgba(0,0,0,.35))}
@@ -159,7 +160,7 @@ button:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
       </div>
 
 <style>
-.card{position:absolute;z-index:4;left:50%;top:calc(31*var(--s));width:min(94cqw,calc(96*var(--s)));height:min(calc(100cqh - 34*var(--s)),calc(120*var(--s)));container-type:size;padding:calc(.7*var(--s));border-radius:calc(1.6*var(--s));color:var(--ink);
+.card{position:absolute;z-index:4;left:50%;top:calc(31*var(--s));width:min(96cqw,calc(150*var(--s)));height:min(calc(100cqh - 33*var(--s)),calc(130*var(--s)));container-type:size;padding:calc(.7*var(--s));border-radius:calc(1.6*var(--s));color:var(--ink);
   opacity:0;transform:translate(-50%,calc(2*var(--s)));pointer-events:none;transition:opacity .15s,transform .15s;
   --accent:#7a7466;--frame:#cfc6b2;background:var(--frame);box-shadow:0 calc(1.4*var(--s)) calc(4*var(--s)) rgba(0,0,0,.45)}
 .card[data-tier="1"]{--accent:#3f6b4f;--frame:#8fb59a}
@@ -181,7 +182,7 @@ button:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
 .stars{font-size:calc(2.2*var(--u));color:var(--accent);letter-spacing:.14em;white-space:nowrap}
 .no{display:block;margin-top:calc(.2*var(--u));font-size:calc(3.1*var(--u));letter-spacing:.06em;color:#5f5848}
 .q{flex:1;min-height:0;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;line-height:1.5;letter-spacing:.04em;overflow-wrap:anywhere;text-wrap:balance;font-size:min(calc(var(--fw)*1cqw),calc(var(--fh)*1cqh))}
-.q.s1{--fw:11;--fh:13}.q.s2{--fw:9.2;--fh:10.4}.q.s3{--fw:7.8;--fh:8.4}.q.s4{--fw:6.7;--fh:7.1}
+.q.s1{--fw:12;--fh:15}.q.s2{--fw:10;--fh:12}.q.s3{--fw:8.6;--fh:9.8}.q.s4{--fw:7.4;--fh:8.4}
 .flavor{margin:0;display:flex;align-items:center;gap:calc(2*var(--u));font-size:calc(2.8*var(--u));color:#6b6556;line-height:1.4;text-align:center}
 .flavor::before,.flavor::after{content:"";flex:1;height:1px;background:color-mix(in srgb,var(--accent) 45%,transparent)}
 .flavor span{max-width:80%}
