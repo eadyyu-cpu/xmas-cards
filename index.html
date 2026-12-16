@@ -69,7 +69,6 @@ button:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
     </div>
     <div class="tools">
       <span class="chip" id="net" role="status">尚未加入</span>
-      <button class="ghost" id="btnFull" type="button" hidden>全螢幕</button>
       <button class="ghost" id="btnMe" type="button" hidden>登入</button>
       <button class="ghost" id="btnRoster" type="button">成員</button>
       <button class="ghost" id="btnHistory" type="button" disabled>抽過的題目</button>
@@ -321,8 +320,6 @@ dialog[open]{display:flex;flex-direction:column}
 .htabs button[aria-selected="true"]{background:var(--paper);color:var(--ink);font-weight:700;border-color:var(--berry);box-shadow:0 1.5px 0 var(--paper)}
 .hempty{margin:0;padding:24px 20px;color:#8a8270;font-size:16px;text-align:center}
 .hempty[hidden]{display:none}
-.steps{margin:0;padding:14px 20px 4px 44px;display:grid;gap:12px;font-size:17px;line-height:1.6}
-.steps b{color:var(--berry)}
 .rlist{margin:0;padding:6px 20px 4px;list-style:none;overflow-y:auto}
 .rlist li{display:grid;grid-template-columns:12px 1fr auto;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #e2d8c2;font-size:17px}
 .rlist .dot{width:10px;height:10px;border-radius:50%;background:#cfc6b2}
@@ -341,16 +338,6 @@ dialog[open]{display:flex;flex-direction:column}
   <div class="htabs" id="hTabs" role="tablist" aria-label="成員" hidden></div>
   <ol class="hlist" id="hList"></ol>
   <p class="hempty" id="hEmpty" hidden>這位還沒抽到題目。</p>
-</dialog>
-<dialog id="dlgHome" aria-labelledby="homeTitle">
-  <div class="dhead"><h2 id="homeTitle">iPhone 全螢幕</h2><button class="dbtn" type="button" data-close>知道了</button></div>
-  <ol class="steps">
-    <li>用 <b>Safari</b> 開這個網址。如果是在 LINE 或其他 App 裡打開的，先按右上或右下的「⋯」，選「用 Safari 開啟」。</li>
-    <li>按畫面下方的<b>分享</b>按鈕（方框加向上的箭頭）。</li>
-    <li>往下滑，選<b>「加入主畫面」</b>，再按「新增」。</li>
-    <li>回到手機桌面，點<b>「209 真心話」</b>圖示打開，就是全螢幕了。</li>
-  </ol>
-  <p class="rnote">從桌面圖示打開時，要重新輸入一次學號。</p>
 </dialog>
 <dialog id="dlgReset" aria-labelledby="rTitle">
   <div class="dhead"><h2 id="rTitle">重新洗牌？</h2></div>
@@ -834,30 +821,6 @@ $("btnReset").addEventListener("click", () => { if (isAdmin()) $("dlgReset").sho
 $("btnResetGo").addEventListener("click", () => { $("dlgReset").close(); resetAll(); });
 document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
 document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));
-
-/* ---------- 全螢幕 ---------- */
-const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
-const fsOK = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
-const appMode = matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches || navigator.standalone === true;
-const isIOS = /iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 && !fsOK);
-function paintFull(){
-  const b = $("btnFull");
-  b.hidden = appMode || !(fsOK || isIOS);
-  b.textContent = fsEl() ? "離開全螢幕" : "全螢幕";
-}
-$("btnFull").addEventListener("click", async () => {
-  if (fsOK){
-    try {
-      if (fsEl()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-      else { const el = document.documentElement; await (el.requestFullscreen || el.webkitRequestFullscreen).call(el, { navigationUI: "hide" }); }
-    } catch (e) { if (isIOS) $("dlgHome").showModal(); }
-    return;
-  }
-  $("dlgHome").showModal();
-});
-document.addEventListener("fullscreenchange", paintFull);
-document.addEventListener("webkitfullscreenchange", paintFull);
-paintFull();
 
 /* ---------- 登入儀式：學號 → 暱稱 → 宣誓 ---------- */
 let pendingMe = null;
