@@ -59,7 +59,7 @@ button:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
       <p class="count" id="count">題庫 <b>137</b> 題 · 誰先來？</p>
     </div>
     <div class="tools">
-      <span class="chip" id="net" role="status">主機</span>
+      <span class="chip" id="net" role="status">尚未加入</span>
       <button class="ghost" id="btnMe" type="button" hidden>登入</button>
       <button class="ghost" id="btnRoster" type="button">成員</button>
       <button class="ghost" id="btnSound" type="button" aria-pressed="true">音效 開</button>
@@ -285,7 +285,7 @@ button:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
 <dialog id="dlgRoster" aria-labelledby="rosterTitle">
   <div class="dhead"><h2 id="rosterTitle">今晚的成員</h2><button class="dbtn" type="button" data-close>關閉</button></div>
   <ul class="rlist" id="rList"></ul>
-  <p class="rnote">每人 8 次用卡片跳過。用掉就少一格，只有作答的人自己或 iPad 能按；跳過的題目不會再出現。</p>
+  <p class="rnote">每人 8 次用卡片跳過。用掉就少一格，只有作答的人自己或管理員能按；跳過的題目不會再出現。</p>
 </dialog>
 
 <style>
@@ -327,25 +327,25 @@ dialog[open]{display:flex;flex-direction:column}
   <div class="cfoot"><button class="dbtn" type="button" data-close>先不要</button><button class="dbtn go" id="btnResetGo" type="button">重新洗牌</button></div>
 </dialog>
 
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 const QUESTIONS = [{"n": 1, "q": "如果可以和一位名人成為閨蜜或兄弟，你會選誰？"}, {"n": 2, "q": "相信一見鍾情嗎"}, {"n": 3, "q": "你會為了錢嫁給不愛的人嗎？"}, {"n": 4, "q": "如果人生可以重來一次，你會選哪個時刻？"}, {"n": 5, "q": "如果朋友同意，你會跟他的前任交往嗎？"}, {"n": 6, "q": "如果你的人生願望清單只能寫三件事，會是哪三件？"}, {"n": 7, "q": "說出你想從在場幾位身上學習的特質"}, {"n": 8, "q": "你寧願成為某個領域的頂尖專家，還是什麼都懂一點的通才"}, {"n": 9, "q": "如果要選一個地方住，你會選海邊還是山上？"}, {"n": 10, "q": "有沒有什麼上課想刪掉你的社群軟體，為什麼"}, {"n": 11, "q": "今年你（妳）有什麼感到很遺憾的事情嗎？（如沒有完成的事情）"}, {"n": 12, "q": "今年你（妳）有什麼感到很欣慰或開心的事情嗎？"}, {"n": 13, "q": "今年你感到最無奈的時刻是？"}, {"n": 14, "q": "對在場的一位說感謝的話"}, {"n": 15, "q": "你（妳）有沒有很常被誤解的個性或人格特質？"}, {"n": 16, "q": "當你突然發現相處很久的朋友，其實跟他個性不合，你會怎麼做？"}, {"n": 17, "q": "這學期研究室裡有誰不經意間幫過你，但對方可能不知道？"}, {"n": 18, "q": "歌單裡面最不敢讓大家知道的歌！（很土但我很愛的歌）"}, {"n": 19, "q": "最近三個google搜尋紀錄是什麼？"}, {"n": 20, "q": "最近一次在網路上看到的素人理想型（koc.kol…不能是idol）"}, {"n": 21, "q": "你有一件不能說的事情，若一定要選你會選擇告訴在場的誰？"}, {"n": 22, "q": "和尚端湯上塔，塔滑湯撒湯燙塔，請問：你最近一個問ai非課業的問題是甚麼？"}, {"n": 23, "q": "最近一個解不開的事情是什麼？"}, {"n": 24, "q": "對你來說「209」是什麼？（例如：家、辦公室）"}, {"n": 25, "q": "再給你回到碩一選擇的時候，你仍會選擇209嗎？(請所有人寫下答案後，一起公開)"}, {"n": 26, "q": "你最近一樣想買但捨不得或還沒買的物品是什麼？"}, {"n": 27, "q": "你讀研究所以來，覺得自己最失言的話是什麼？"}, {"n": 28, "q": "你覺得在場的人誰最單純？"}, {"n": 29, "q": "面對不明的危機，你會選擇在場的誰作為你的夥伴？"}, {"n": 30, "q": "你可以接受你的朋友跟你的兄弟姊妹在一起嗎？"}, {"n": 31, "q": "在場的人，誰跟你的思維最接近？"}, {"n": 32, "q": "在場的人，誰跟你的個性最接近？"}, {"n": 33, "q": "相信純友誼嗎？"}, {"n": 34, "q": "在一起會觀察哪些事"}, {"n": 35, "q": "希望另一半有哪三個特質"}, {"n": 36, "q": "喜歡一個人的外表跟感覺佔比分別多少"}, {"n": 37, "q": "可以接受自己朋友跟自己前任曖昧或在一起嗎"}, {"n": 38, "q": "覺得自己是戀愛腦嗎"}, {"n": 39, "q": "年上年下"}, {"n": 40, "q": "選喜歡還是適合"}, {"n": 41, "q": "感情中最難過的一次分手或吵架"}, {"n": 42, "q": "哪個點是踩到你會馬上下頭"}, {"n": 43, "q": "哪個點踩了一定分手"}, {"n": 44, "q": "有曾經想和哪個人結婚嗎"}, {"n": 45, "q": "過往喜歡的人接近理想型嗎"}, {"n": 46, "q": "精神出軌跟肉體出軌更不能接受哪個"}, {"n": 47, "q": "會原諒劈腿嗎"}, {"n": 48, "q": "你的男（女）朋友劈腿，劈腿對象是同性，你會更難過（或不爽）還是更還好？"}, {"n": 49, "q": "你理想中的愛情是甚麼樣的？"}, {"n": 50, "q": "情緒價值還是解決方法？"}, {"n": 51, "q": "在可以決定的情況下，會放手讓自己喜歡的人，去追或讓他跟他喜歡的人再一起嗎？"}, {"n": 52, "q": "假設要執行一個專案，你要如何分配在場所有人的工作？（例如：誰規劃、執行）"}, {"n": 53, "q": "如果今天你被在場的其中一人毒死了，你覺得兇手會是誰？"}, {"n": 54, "q": "如果今天在場有人死亡（即死亡的是你認為的兇手以外在場不特定人），你覺得兇手會是在場的誰？"}, {"n": 55, "q": "你的line釘選的三個是誰？"}, {"n": 56, "q": "你認為性愛可以分離嗎？"}, {"n": 57, "q": "你覺得喜歡上一個人會有甚麼樣的指標？（如會在意有關他的事情）"}, {"n": 58, "q": "有沒有懷疑過誰喜歡誰或誰對誰有興趣？(不限在場的人，但須為在場之人皆知道的)"}, {"n": 59, "q": "在場的人之中，誰是你最信任的人？"}, {"n": 60, "q": "在自己的個性中，有沒有什麼是你知道要改，但一直沒改的？"}, {"n": 61, "q": "曾經同時對不只一個人動心嗎"}, {"n": 62, "q": "現在想到前任是什麼感覺"}, {"n": 63, "q": "會跟前任聯絡嗎"}, {"n": 64, "q": "前任們是接近自己理想型的嗎"}, {"n": 65, "q": "AA還是全付"}, {"n": 66, "q": "在一起前要試車嗎"}, {"n": 67, "q": "臉還是身材"}, {"n": 68, "q": "分享一個跟朋友大吵的原因"}, {"n": 69, "q": "到目前的人生你最喜歡哪段時間"}, {"n": 70, "q": "會為了另一半改變嗎"}, {"n": 71, "q": "跟每個人告白一句話（稱讚也行"}, {"n": 72, "q": "選一個人罵一句話"}, {"n": 73, "q": "觀察期的雷點講三個"}, {"n": 74, "q": "能接受自己的朋友喜歡自己嗎"}, {"n": 75, "q": "有很好的異性朋友嗎"}, {"n": 76, "q": "另一伴生氣第一反應"}, {"n": 77, "q": "會怎麼哄另一伴 演繹一下"}, {"n": 78, "q": "偏好交圈內還是圈外"}, {"n": 79, "q": "你（抽到的人）右邊的人三項優點有什麼"}, {"n": 80, "q": "哪一刻會覺得這個人不能再當朋友了"}, {"n": 81, "q": "相信會有一輩子的朋友嗎"}, {"n": 82, "q": "像年下的年上 VS 像年上的年下"}, {"n": 83, "q": "如果一個人完全符合你的理想型，但你就是沒有心動的感覺，你會試著交往嗎？"}, {"n": 84, "q": "會介意兩個朋友是因為你認識的，結果最後他們更要好"}, {"n": 85, "q": "比較害怕被朋友討厭，還是被朋友遺忘"}, {"n": 86, "q": "你寧願被所有人喜歡卻沒有人真正了解你，還是只有一個人真正懂你？"}, {"n": 87, "q": "你比較害怕做錯決定，還是從來沒有做過決定？"}, {"n": 88, "q": "能接受有小團體的另一伴嗎"}, {"n": 89, "q": "如果你發現自己不愛另一半了，但對方對你很好，你會選擇分手嗎？"}, {"n": 90, "q": "你能接受沒有愛情，但彼此適合的婚姻嗎？"}, {"n": 91, "q": "如果你遇到一個非常喜歡的人，但對方不想結婚，你會繼續交往嗎？"}, {"n": 92, "q": "能接受situationship嗎"}, {"n": 93, "q": "你覺得愛一個人是本能，還是一種需要學習的能力？"}, {"n": 94, "q": "在場哪一個人最有可能改變你的價值觀？"}, {"n": 95, "q": "覺得自己最需要的是陪伴、肯定、自由，還是安全感？"}, {"n": 96, "q": "有沒有一個自己也無法解釋的堅持？"}, {"n": 97, "q": "覺得自己身上最大的感情地雷是什麼"}, {"n": 98, "q": "有堅決不交往的職業嗎"}, {"n": 99, "q": "如果另一半突然失去所有經濟能力，你願意照顧他多久？"}, {"n": 100, "q": "如果一個人願意為你改變所有缺點，你會因此愛上他嗎？"}, {"n": 101, "q": "如果朋友總是遲到，但其他方面都很好，你能忍受多久？"}, {"n": 102, "q": "你會因為彼此的生活階級或經濟能力差距越來越大，而逐漸疏遠朋友嗎？"}, {"n": 103, "q": "可以透過走捷徑成功的話你會做嗎"}, {"n": 104, "q": "如果另一半的收入是你的十倍，你會希望如何分攤生活費"}, {"n": 105, "q": "會選擇一份年薪300萬但每天工作10小時的工作嗎"}, {"n": 106, "q": "如果朋友突然變成網紅，你覺得你們的關係會改變嗎？"}, {"n": 107, "q": "發現你朋友的另一伴出軌，你會跟你朋友說嗎"}, {"n": 108, "q": "你最喜歡哪一種不需要花錢的快樂？"}, {"n": 109, "q": "會把同事當朋友嗎"}, {"n": 110, "q": "在正式職場中會給一般同事加IG嗎"}, {"n": 111, "q": "會介意自己的同學未來成為自己的主管嗎"}, {"n": 112, "q": "約會永遠遲到半小時VS約會永遠提早半小時催你"}, {"n": 113, "q": "能接受另一伴整形嗎"}, {"n": 114, "q": "有沒有一種你堅持很久的習慣其實很少人能做到"}, {"n": 115, "q": "如果你這一個月只能吃鹹食或甜食，你會怎麼選"}, {"n": 116, "q": "不考慮價格現在最想擁有的東西"}, {"n": 117, "q": "最近一年花過最貴的一筆是甚麼"}, {"n": 118, "q": "對一個人有興趣的話，你會怎麼做樣更認識他？"}, {"n": 119, "q": "請對在場一人發出靈魂拷問（任何問題均可）"}, {"n": 120, "q": "你最近三個的youtube的搜尋紀錄是什麼？"}, {"n": 121, "q": "前任發喜帖給你，你會出席嗎？"}, {"n": 122, "q": "你覺得在場的人誰是最果決的人？"}, {"n": 123, "q": "講一個任一在場的人曾讓你不爽的事"}, {"n": 124, "q": "你有心事的話，你第一個會跟在場的誰講？"}, {"n": 125, "q": "如果剩下一天能活，你會跟其他人說嗎？"}, {"n": 126, "q": "最受不了你右邊或左邊的人什麼事情？（擇一回答）"}, {"n": 127, "q": "你準備走進研究室，聽到裡面傳來聲音是在說你的壞話，你會怎麼做？A.直接走進去對質 B.裝沒事進去 C.不進去逕自離去 D.其他"}, {"n": 128, "q": "如果有下一次，你希望研究室可以辦什麼活動？（一天或一天以上活動都可以）"}, {"n": 129, "q": "除了致翰以外，你希望下一次誰當活動主揪或誰主辦？"}, {"n": 130, "q": "研究室的人裡面，你覺得誰對你積怨最深？"}, {"n": 131, "q": "追一個人花很久的時間，最終已確認無果，你會怎麼樣？"}, {"n": 132, "q": "4！=？"}, {"n": 133, "q": "如果你是主揪（辦）你會想辦什麼活動？"}, {"n": 134, "q": "如果在場的人大吵一架，你覺得會是誰？"}, {"n": 135, "q": "講述你從認識到喜歡一個人的歷程或sop？例如會怎麼接近這個人、觀察多久等"}, {"n": 136, "q": "會喜歡上跟自己消費觀完全不一樣的人嗎？"}, {"n": 137, "q": "會把研究室的單身男（女）性推薦給自己單身的朋友嗎？"}];
-// 參加者名單：只存學號的 SHA-256，不存學號本身
-const ROSTER = [{"h": "3d63d1f9ccbc67be5cf6fc53353e345d33ede3dced1114b2ea6b3c5abec2367f", "name": "致翰"}, {"h": "a36c68cf0ba1d10a51b69fbd1c7ad75046a0cfda5a41c7c4c6238c5226b5c9b8", "name": "艾蓁"}, {"h": "b23f60e36373658f77c08bad7e9c9cb06a61b82a2a18ab58c6cc9c898f192348", "name": "巧利"}, {"h": "245a8577ed6ba2148c5b6d0dd9f10c20c06190ade26782d83b2d14bd582dc025", "name": "偉傑"}, {"h": "5b9d55fa49b68d2946008f44fa831d9dad64b9b3d13a00d28103be05b91c098a", "name": "奕廷"}, {"h": "8057df8c3a1e448cf855306e1f8a2458a379907be2ee6f21703a70c3d407ceee", "name": "貞雅"}];
-const TOTAL = QUESTIONS.length, SKIPS = 8;
+// 參加者名單：只存學號的 SHA-256，不存學號本身；admin 是管理員
+const ROSTER = [{"h": "3d63d1f9ccbc67be5cf6fc53353e345d33ede3dced1114b2ea6b3c5abec2367f", "name": "致翰"}, {"h": "a36c68cf0ba1d10a51b69fbd1c7ad75046a0cfda5a41c7c4c6238c5226b5c9b8", "name": "艾蓁"}, {"h": "b23f60e36373658f77c08bad7e9c9cb06a61b82a2a18ab58c6cc9c898f192348", "name": "巧利"}, {"h": "245a8577ed6ba2148c5b6d0dd9f10c20c06190ade26782d83b2d14bd582dc025", "name": "偉傑"}, {"h": "5b9d55fa49b68d2946008f44fa831d9dad64b9b3d13a00d28103be05b91c098a", "name": "奕廷", "admin": true}, {"h": "8057df8c3a1e448cf855306e1f8a2458a379907be2ee6f21703a70c3d407ceee", "name": "貞雅"}];
+const FIREBASE = {"databaseURL": "https://xmas209-cards-default-rtdb.asia-southeast1.firebasedatabase.app", "projectId": "xmas209-cards"};
+const TOTAL = QUESTIONS.length, SKIPS = 8, LOCK_STALE = 15000;
 const BY_N = new Map(QUESTIONS.map(x => [x.n, x.q]));
 const BY_H = new Map(ROSTER.map(r => [r.h, r]));
 const UIDS = ROSTER.map(r => r.h.slice(0, 12));
-const KEY = "xmas-cards-host-v2", ME_KEY = "xmas-cards-me-v1", SOUND_KEY = "seminar-question-cards-sound";
+const ADMIN_UID = (ROSTER.find(r => r.admin) || { h: "" }).h.slice(0, 12);
+const ME_KEY = "xmas-cards-me-v1", SOUND_KEY = "seminar-question-cards-sound";
 const $ = id => document.getElementById(id);
 const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const rig = $("rig"), pull = $("pull"), seal = $("seal"), hint = $("hint");
 const THRESHOLD = 0.7; // 卡片拉過這個比例放開才算抽
-const params = new URLSearchParams(location.search);
-const IS_HOST = params.has("host"); // iPad 用 ?host 開，當主機
-const MOCK = params.has("mock");    // 測試用：同一台電腦的分頁互相連線
-const ROOM = "lab209-xmas-07b825360a";
-let MY_ID = IS_HOST ? "host" : null;
+const MOCK = new URLSearchParams(location.search).has("mock"); // 測試用：連本機的模擬資料庫
+const CID = "c" + Math.random().toString(36).slice(2, 10);       // 這個分頁的代號
 
 // 稀有度純屬裝飾，四種機率相同
 const TIERS = [
@@ -355,15 +355,13 @@ const TIERS = [
   { k: "SSR", name: "聖誕奇蹟", stars: 4, lines: ["聖誕奇蹟降臨，全場安靜聽你說。", "奇蹟都出現了，不答說不過去。", "今年最稀有的一題，交給你了。"] }
 ];
 
-// state 只有主機說了算：pile = 還沒抽的題號（最後一個是牌頂）; log = 抽過的 [{n, back, r, by}]; cur = 目前這題
-let state = null, players = {}, phase = "idle", pending = null, drag = null, travel = 0, curDy = 0, timers = [];
-let lockBy = null, lockU = null, glowTier = null, connected = IS_HOST, peerOk = false, netErr = "", started = false;
-let me = null; // { h, uid, nick }
-let dragger = null, draggerU = null, autoTimer = null, lastSend = 0, dropWait = null, lastMoved = false, netKick = null;
-const guests = new Map(); // peer id → uid（打過招呼後才有）
-const net = { toHost(){}, toAll(){}, toPeer(){} };
+// 雲端上的 room：{ deck:{pile, log, cur}, players:{uid:{nick, skips}}, lock:{by, u, g, t, auto}, ev:{seq, type} }
+let room = null, state = null, players = {}, phase = "idle", online = new Set();
+let drag = null, travel = 0, curDy = 0, timers = [], lastSend = 0, dropWait = null, lastMoved = false, grabP = null, autoing = false;
+let lockBy = null, lockU = null, glowTier = null, connected = false, started = false, me = null, store = null;
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+const isAdmin = () => !!(me && me.uid === ADMIN_UID);
 
 function rand(n){
   if (window.crypto && crypto.getRandomValues){
@@ -376,8 +374,8 @@ function rand(n){
 function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function fresh(){ return { pile: shuffle(QUESTIONS.map(x => x.n)), log: [], cur: null }; }
 function freshPlayers(){ const p = {}; ROSTER.forEach((r, i) => { p[UIDS[i]] = { nick: r.name, skips: SKIPS }; }); return p; }
-function valid(s){
-  if (!s || !Array.isArray(s.pile) || !Array.isArray(s.log)) return false;
+function arr(x){ return Array.isArray(x) ? x.filter(v => v != null) : (x && typeof x === "object" ? Object.keys(x).sort((a, b) => a - b).map(k => x[k]).filter(v => v != null) : []); }
+function validDeck(s){
   const seen = new Set();
   for (const n of s.pile){ if (!BY_N.has(n) || seen.has(n)) return false; seen.add(n); }
   if (s.cur != null){ if (!BY_N.has(s.cur) || seen.has(s.cur)) return false; seen.add(s.cur); }
@@ -390,15 +388,23 @@ function cleanPlayers(p){
     const x = p[uid]; if (!x || typeof x !== "object") continue;
     if (typeof x.nick === "string" && x.nick.trim()) out[uid].nick = x.nick.trim().slice(0, 12);
     if (Number.isInteger(x.skips)) out[uid].skips = Math.max(0, Math.min(SKIPS, x.skips));
-    out[uid].on = !!x.on;
   }
   return out;
 }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify({ deck: state, players })); } catch (e) {} }
-function load(){ try { const s = JSON.parse(localStorage.getItem(KEY)); return s && valid(s.deck) ? s : null; } catch (e) { return null; } }
-function tierOf(e){ return Number.isInteger(e.r) && e.r >= 0 && e.r <= 3 ? e.r : (e.n * 7) % 4; }
+// 雲端的資料（陣列可能變成物件、空陣列會消失）整理成固定的形狀
+function norm(v){
+  v = v && typeof v === "object" ? v : {};
+  const d = v.deck && typeof v.deck === "object" ? v.deck : null;
+  let deck = d ? { pile: arr(d.pile), log: arr(d.log).map(e => ({ n: e.n, back: !!e.back, sk: !!e.sk, r: Number.isInteger(e.r) ? e.r : 0, by: typeof e.by === "string" ? e.by : null })), cur: Number.isInteger(d.cur) ? d.cur : null } : null;
+  if (!deck || !validDeck(deck)) deck = fresh();
+  const l = v.lock && typeof v.lock === "object" && typeof v.lock.by === "string" ? { by: v.lock.by, u: String(v.lock.u || ""), g: Number.isInteger(v.lock.g) ? v.lock.g : 0, t: +v.lock.t || 0, auto: !!v.lock.auto } : null;
+  const ev = v.ev && typeof v.ev === "object" ? { seq: +v.ev.seq || 0, type: String(v.ev.type || "") } : { seq: 0, type: "" };
+  return { deck, players: cleanPlayers(v.players), lock: l, ev };
+}
+const pack = r => JSON.parse(JSON.stringify(r)); // 去掉 undefined，雲端才收
+const stale = l => !l || Date.now() - l.t > LOCK_STALE;
+function tierOf(e){ return Number.isInteger(e.r) && e.r >= 0 && e.r <= 3 ? e.r : 0; }
 function curEntry(){ const e = state.log[state.log.length - 1]; return e && e.n === state.cur ? e : { n: state.cur }; }
-function ensurePending(){ const top = state.pile[state.pile.length - 1]; if (!pending || pending.n !== top) pending = { n: top, r: rand(4) }; return pending; }
 const pad = n => String(n).padStart(3, "0");
 function sizeClass(q){ const L = q.length; return L <= 10 ? "s1" : L <= 22 ? "s2" : L <= 40 ? "s3" : "s4"; }
 function answered(){ return state.log.filter(e => !e.back).length; }
@@ -406,6 +412,58 @@ const nickOf = uid => (players[uid] && players[uid].nick) || "某人";
 async function sha256hex(s){
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, "0")).join("");
+}
+
+/* ---------- 雲端資料庫：Firebase Realtime Database（測試時換成本機模擬） ---------- */
+function firebaseStore(){
+  const app = firebase.initializeApp(FIREBASE);
+  const db = firebase.database(app), base = db.ref("rooms/xmas209");
+  let pres = null;
+  return {
+    watch(k, cb){ base.child(k).on("value", s => cb(s.val())); },
+    txn(k, fn){
+      return base.child(k).transaction(cur => { const r = fn(cur); return r === undefined ? undefined : pack(r); }, null, false)
+        .then(res => ({ committed: res.committed, value: res.snapshot.val() }))
+        .catch(() => ({ committed: false, value: null }));
+    },
+    set(k, v){ return base.child(k).set(v == null ? null : pack(v)).catch(() => {}); },
+    onConn(cb){
+      db.ref(".info/connected").on("value", s => {
+        const c = !!s.val(); cb(c);
+        if (c && pres){ pres.ref.onDisconnect().remove(); pres.ref.set({ u: pres.u, t: firebase.database.ServerValue.TIMESTAMP }); }
+      });
+    },
+    presence(u){
+      pres = { ref: base.child("presence/" + CID), u };
+      pres.ref.onDisconnect().remove(); pres.ref.set({ u, t: firebase.database.ServerValue.TIMESTAMP });
+    },
+    leave(){ if (pres) pres.ref.remove(); }
+  };
+}
+function mockStore(){
+  const post = (p, b) => fetch("/mock/" + p, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then(r => r.json());
+  let connCb = null, presU = null, beat = null;
+  return {
+    watch(k, cb){
+      const es = new EventSource("/mock/stream?k=" + k);
+      es.onmessage = e => { if (connCb) connCb(true); cb(JSON.parse(e.data).val); };
+      es.onerror = () => { if (connCb) connCb(false); };
+    },
+    async txn(k, fn){
+      for (let i = 0; i < 20; i++){
+        const g = await fetch("/mock/get?k=" + k).then(r => r.json());
+        const r = fn(g.val);
+        if (r === undefined) return { committed: false, value: g.val };
+        const res = await post("cas", { k, ver: g.ver, val: pack(r) });
+        if (res.ok) return { committed: true, value: res.val };
+      }
+      return { committed: false, value: null };
+    },
+    set(k, v){ return post("set", { k, val: v == null ? null : pack(v) }); },
+    onConn(cb){ connCb = cb; },
+    presence(u){ presU = u; const b = () => post("presence", { cid: CID, u: presU }); b(); clearInterval(beat); beat = setInterval(b, 1500); addEventListener("pagehide", () => navigator.sendBeacon("/mock/leave", JSON.stringify({ cid: CID }))); },
+    leave(){ clearInterval(beat); return post("leave", { cid: CID }); }
+  };
 }
 
 // 音效：用 WebAudio 現場合成的輕鈴聲，沒有外部檔案
@@ -458,49 +516,49 @@ function paintCard(){
   const p = $("qText"); p.textContent = q; p.className = "q " + sizeClass(q);
   $("cFlavor").textContent = T.lines[e.n % T.lines.length];
 }
-function onlineCount(){ return UIDS.filter(u => players[u] && players[u].on).length; }
 function netText(){
-  if (!started) return IS_HOST ? "主機" : "尚未加入";
-  if (IS_HOST) return peerOk ? "主機 · " + onlineCount() + " 人在線" : (netErr || "主機啟動中…");
-  return connected ? "已連上 iPad · " + onlineCount() + " 人在線" : (netErr || "連線中…");
+  if (!started) return "尚未加入";
+  return connected ? "已連線 · " + online.size + " 人在線" : "連線中…";
 }
 function answererOf(){ if (!state || state.cur == null) return null; const e = curEntry(); return e.by || null; }
 function paintChrome(){
   const has = !!state, left = has ? state.pile.length : 0, logLen = has ? state.log.length : 0, done = has ? answered() : 0;
-  const busy = !!lockBy || phase === "auto" || !!dropWait;
-  $("count").innerHTML = !has ? "等待 iPad 主機…" : logLen === 0 ? "題庫 <b>" + TOTAL + "</b> 題 · 誰先來？"
+  const busy = !!lockBy || autoing || !!dropWait;
+  $("count").innerHTML = !has ? "連線中…" : logLen === 0 ? "題庫 <b>" + TOTAL + "</b> 題 · 誰先來？"
     : left === 0 ? "題庫 <b>" + TOTAL + "</b> 題 · <b>全部抽完了</b>"
     : "已抽 <b>" + done + "</b> 題 · 題庫剩 <b>" + left + "</b> 題";
   $("barFill").style.width = (done / TOTAL * 100) + "%";
   const d = $("btnDraw");
-  d.textContent = !has ? "等待連線" : left === 0 ? (IS_HOST ? "題目抽完了，重新洗牌" : "題目抽完了") : phase === "show" ? "下一題（幫我拉）" : "懶得拉，直接抽";
-  d.disabled = !has || !connected || !me || busy || (left === 0 && !IS_HOST);
-  // 不敢答：作答者本人或 iPad 才能按，扣作答者的次數
+  d.textContent = !has ? "等待連線" : left === 0 ? (isAdmin() ? "題目抽完了，重新洗牌" : "題目抽完了") : phase === "show" ? "下一題（幫我拉）" : "懶得拉，直接抽";
+  d.disabled = !has || !connected || !me || busy || (left === 0 && !isAdmin());
+  // 用卡片跳過：作答者本人或管理員才能按，扣作答者的次數
   const s = $("btnSkip"), ans = answererOf(), left8 = ans && players[ans] ? players[ans].skips : 0;
   const mine = !!(me && ans === me.uid);
   if (phase !== "show" || !ans){ s.textContent = "用卡片跳過"; }
   else if (left8 <= 0){ s.textContent = mine ? "你的跳過卡用完了" : nickOf(ans) + " 的跳過卡用完了"; }
   else s.textContent = mine ? "用卡片跳過（剩 " + left8 + " 次）" : "用卡片跳過（" + nickOf(ans) + " 剩 " + left8 + " 次）";
-  s.disabled = !has || !connected || busy || phase !== "show" || state.cur == null || !ans || left8 <= 0 || !(mine || IS_HOST);
+  s.disabled = !has || !connected || busy || phase !== "show" || state.cur == null || !ans || left8 <= 0 || !(mine || isAdmin());
   $("btnHistory").disabled = logLen === 0;
   $("btnHistory").textContent = logLen ? "抽過的題目 " + logLen : "抽過的題目";
   $("btnSound").textContent = sfx.on ? "音效 開" : "音效 關";
   $("btnSound").setAttribute("aria-pressed", String(sfx.on));
-  $("btnMe").textContent = me ? "我：" + me.nick : "登入";
+  $("btnMe").textContent = me ? "我：" + me.nick + (isAdmin() ? "（管理員）" : "") : "登入";
   $("btnMe").hidden = !started;
+  $("btnReset").hidden = !isAdmin();
   rig.dataset.empty = !has || left === 0 ? "1" : "0";
-  if (!drag) hint.textContent = !has || left === 0 ? "" : lockBy && lockBy !== MY_ID ? nickOf(lockU) + " 正在拉卡片…" : "把卡片往下拉";
+  if (!drag) hint.textContent = !has || left === 0 ? "" : lockBy && lockBy !== CID ? nickOf(lockU) + " 正在拉卡片…" : "把卡片往下拉";
   const n = $("net"); n.textContent = netText();
-  n.dataset.ok = !started ? "" : (IS_HOST ? peerOk : connected) ? "1" : "0";
+  n.dataset.ok = !started ? "" : connected ? "1" : "0";
   if ($("dlgRoster").open) paintRoster();
 }
 function paintRoster(){
   const ul = $("rList"); ul.textContent = "";
   UIDS.forEach((uid, i) => {
-    const p = players[uid] || { nick: ROSTER[i].name, skips: SKIPS }, li = document.createElement("li");
-    const dot = document.createElement("span"); dot.className = "dot" + (p.on ? " on" : ""); dot.title = p.on ? "在線" : "不在線";
+    const p = players[uid] || { nick: ROSTER[i].name, skips: SKIPS }, on = online.has(uid), li = document.createElement("li");
+    const dot = document.createElement("span"); dot.className = "dot" + (on ? " on" : ""); dot.title = on ? "在線" : "不在線";
     const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = p.nick;
     if (p.nick !== ROSTER[i].name){ const sm = document.createElement("small"); sm.textContent = ROSTER[i].name; nm.append(sm); }
+    if (uid === ADMIN_UID){ const sm = document.createElement("small"); sm.textContent = "管理員"; nm.append(sm); }
     if (me && me.uid === uid){ const sm = document.createElement("small"); sm.textContent = "你"; sm.className = "you"; nm.append(sm); }
     const sk = document.createElement("span"); sk.className = "sk";
     const pips = document.createElement("span"); pips.className = "pips"; pips.setAttribute("aria-hidden", "true");
@@ -527,7 +585,7 @@ function setPull(dy){
   return p;
 }
 function showReveal(){
-  clearTimers(); clearTimeout(dropWait); dropWait = null; sfx.stopPull(); drag = null;
+  clearTimers(); clearTimeout(dropWait); dropWait = null; sfx.stopPull(); drag = null; autoing = false;
   phase = "show"; paintCard();
   pull.classList.add("gone"); pull.classList.remove("dragging");
   rig.classList.remove("peekaway", "auto", "still", "remote"); glowTier = null; setPull(0);
@@ -537,14 +595,15 @@ function showReveal(){
   later(() => pull.classList.remove("gone"), reduce ? 0 : 520); // 下一張重新掛上松枝
 }
 function showRest(){
-  clearTimers(); clearTimeout(dropWait); dropWait = null; sfx.stopPull(); drag = null;
+  clearTimers(); clearTimeout(dropWait); dropWait = null; sfx.stopPull(); drag = null; autoing = false;
   pull.classList.remove("gone", "dragging"); rig.classList.remove("peekaway", "auto", "remote", "armed"); rig.classList.add("still");
   glowTier = null; setPull(0);
   if (state && state.cur != null && phase === "show"){ paintCard(); rig.dataset.phase = "show"; }
   else { rig.dataset.phase = "idle"; delete rig.dataset.tier; }
 }
 function runAutoVisual(){
-  phase = "auto";
+  if (autoing) return;
+  autoing = true;
   if (reduce) return;
   measure(); rig.classList.remove("remote", "still"); rig.classList.add("auto", "peekaway");
   void pull.offsetWidth; setPull(travel); delete rig.dataset.glow; rig.classList.remove("armed");
@@ -555,225 +614,106 @@ function cancelLocalDrag(msg){
   rig.classList.remove("peekaway"); setPull(0); nudge(msg);
 }
 
-/* ---------- 每一台都會收到的訊息（主機自己也走這裡） ---------- */
-function onMsg(m){
-  if (!m || typeof m !== "object") return;
-  if (m.pl) players = cleanPlayers(m.pl); // 成員名單（和拖曳的 p 分開）
-  if (m.t === "sync"){
-    if (!valid(m.s)) return;
-    const first = !state;
-    state = m.s; phase = m.ph === "show" && state.cur != null ? "show" : "idle"; lockBy = lockU = null;
-    if (m.ev === "reveal" && !first) showReveal();
-    else { if (m.ev === "skip" && !first) sfx.skip(); showRest(); }
-    paintChrome(); return;
+/* ---------- 雲端資料變動時，每一台都在這裡更新畫面 ---------- */
+let lastSeq = null;
+function onRoom(v){
+  const r = norm(v), first = lastSeq === null;
+  room = r; state = r.deck; players = r.players;
+  phase = state.cur != null ? "show" : "idle";
+  const l = r.lock && !stale(r.lock) ? r.lock : null;
+  lockBy = l ? l.by : null; lockU = l ? l.u : null;
+  if (l) glowTier = l.g;
+  const seqChanged = !first && r.ev.seq !== lastSeq;
+  lastSeq = r.ev.seq;
+  if (first) showRest();
+  else if (seqChanged){
+    if (r.ev.type === "reveal" && phase === "show") showReveal();
+    else { if (r.ev.type === "skip") sfx.skip(); showRest(); }
+  } else if (l && l.by !== CID){
+    if (drag) cancelLocalDrag(nickOf(l.u) + " 搶先了");
+    if (l.auto) runAutoVisual();
+    else { if (!travel) measure(); rig.classList.remove("still"); rig.classList.add("peekaway", "remote"); }
+  } else if (!l && !drag && !dropWait && !autoing){
+    rig.classList.remove("peekaway", "remote"); setPull(0);
   }
-  if (m.t === "players"){ if (state && state.cur != null) paintCard(); paintChrome(); return; }
-  if (m.t === "reject"){ connected = false; showJoin("idStep", "這個學號不在名單上，請重新登入。"); paintChrome(); return; }
-  if (m.t === "deny"){ if (drag) cancelLocalDrag("等一下，還沒輪到你"); paintChrome(); return; }
-  if (m.t === "lock"){
-    lockBy = typeof m.by === "string" ? m.by : null; lockU = typeof m.u === "string" ? m.u : null;
-    glowTier = Number.isInteger(m.g) && m.g >= 0 && m.g <= 3 ? m.g : null;
-    if (lockBy && lockBy !== MY_ID){
-      if (drag) cancelLocalDrag(nickOf(lockU) + " 搶先了");
-      measure(); rig.classList.remove("still"); rig.classList.add("peekaway", "remote");
-    } else if (!lockBy && !drag && !dropWait && phase !== "auto"){
-      rig.classList.remove("peekaway", "remote"); setPull(0);
-    }
-    paintChrome(); return;
-  }
-  if (m.t === "drag"){
-    if (m.by === MY_ID || drag) return;
-    if (!travel) measure();
-    rig.classList.remove("still"); rig.classList.add("peekaway", "remote");
-    setPull(Math.max(0, Math.min(1.06, +m.p || 0)) * travel); return;
-  }
-  if (m.t === "auto"){
-    glowTier = Number.isInteger(m.g) && m.g >= 0 && m.g <= 3 ? m.g : null;
-    lockU = typeof m.u === "string" ? m.u : null;
-    runAutoVisual(); paintChrome(); return;
-  }
+  if (phase === "show") paintCard();
+  paintChrome();
+}
+function onDrag(d){
+  if (!d || typeof d !== "object" || d.by === CID || drag || !lockBy || d.by !== lockBy) return;
+  if (!travel) measure();
+  rig.classList.remove("still"); rig.classList.add("peekaway", "remote");
+  setPull(Math.max(0, Math.min(1.06, +d.p || 0)) * travel);
+}
+function onPresence(p){
+  online = new Set();
+  if (p && typeof p === "object") for (const k in p){ const u = p[k] && p[k].u; if (UIDS.includes(u)) online.add(u); }
+  paintChrome();
 }
 
-/* ---------- 只有主機執行：裁決大家送來的動作 ---------- */
-function playersView(){
-  const on = new Set(guests.values()); if (me) on.add(me.uid);
-  const p = {}; for (const uid of UIDS) p[uid] = { nick: players[uid].nick, skips: players[uid].skips, on: on.has(uid) };
-  return p;
+/* ---------- 動作：全部透過雲端的 transaction，兩個人同時按也不會亂 ---------- */
+function canTake(r){ return r.deck.pile.length > 0 && (!r.lock || r.lock.by === CID || stale(r.lock)); }
+function commitInto(r){
+  const n = r.deck.pile.pop();
+  r.deck.log.push({ n, back: false, r: r.lock.g, by: r.lock.u });
+  r.deck.cur = n; r.lock = null; r.ev = { seq: r.ev.seq + 1, type: "reveal" };
 }
-function syncMsg(ev){ return { t: "sync", s: state, ph: phase === "show" ? "show" : "idle", ev: ev || null, pl: playersView() }; }
-function bcastAll(m){ net.toAll(m); onMsg(m); }
-function uidOf(from){ return from === "host" ? (me && me.uid) : guests.get(from); }
-function hostAct(from, a){
-  if (!IS_HOST || !a || typeof a !== "object" || !state) return;
-  if (a.t === "hello"){
-    const r = typeof a.h === "string" ? BY_H.get(a.h) : null;
-    if (!r){ net.toPeer(from, { t: "reject" }); return; }
-    const uid = r.h.slice(0, 12);
-    guests.set(from, uid);
-    const nick = typeof a.nick === "string" ? a.nick.trim().slice(0, 12) : "";
-    if (nick) players[uid].nick = nick;
-    save(); net.toPeer(from, syncMsg(null));
-    if (dragger && dragger !== "auto") net.toPeer(from, { t: "lock", by: dragger, u: draggerU, g: pending ? pending.r : null });
-    bcastAll({ t: "players", pl: playersView() }); return;
-  }
-  const uid = uidOf(from);
-  if (!uid) return;
-  const canGo = state.pile.length > 0 && phase !== "auto";
-  switch (a.t){
-    case "grab":
-      if (!canGo || (dragger && dragger !== from)){ if (from === "host") onMsg({ t: "deny" }); else net.toPeer(from, { t: "deny" }); return; }
-      dragger = from; draggerU = uid; bcastAll({ t: "lock", by: from, u: uid, g: ensurePending().r }); return;
-    case "drag":
-      if (dragger !== from) return;
-      bcastAll({ t: "drag", by: from, p: Math.max(0, Math.min(1.06, +a.p || 0)) }); return;
-    case "drop":
-      if (dragger !== from) return;
-      dragger = null;
-      if ((+a.p || 0) >= THRESHOLD) hostCommit(uid); else { draggerU = null; bcastAll({ t: "lock", by: null }); } return;
-    case "auto":
-      if (dragger || !canGo) return;
-      dragger = "auto"; draggerU = uid; bcastAll({ t: "auto", u: uid, g: ensurePending().r });
-      autoTimer = setTimeout(() => hostCommit(uid), reduce ? 0 : 760); return;
-    case "skip": {
-      if (dragger || phase !== "show" || state.cur == null) return;
-      const last = state.log[state.log.length - 1], ans = last && last.n === state.cur ? last.by : null;
-      if (!ans || !players[ans] || players[ans].skips <= 0) return;
-      if (from !== "host" && uid !== ans) return; // 只有作答者本人（或 iPad）能用
-      players[ans].skips -= 1;
-      last.sk = true; // 用卡片跳過：這題作廢，不放回牌堆
-      state.cur = null; phase = "idle"; save(); bcastAll(syncMsg("skip"));
-      return;
-    }
-  }
+function txnRoom(fn){ return store.txn("room", cur => { const r = norm(cur); return fn(r) === false ? undefined : r; }); }
+function grab(auto){
+  return txnRoom(r => {
+    if (!canTake(r)) return false;
+    r.lock = { by: CID, u: me.uid, g: rand(4), t: Date.now(), auto: !!auto };
+  });
 }
-function hostCommit(byUid){
-  clearTimeout(autoTimer); autoTimer = null;
-  if (!state.pile.length){ dragger = draggerU = null; return; }
-  const pd = ensurePending();
-  state.cur = state.pile.pop(); state.log.push({ n: state.cur, back: false, r: pd.r, by: byUid || null });
-  pending = null; dragger = draggerU = null; phase = "show"; save();
-  bcastAll(syncMsg("reveal"));
+function commitMine(){
+  return txnRoom(r => { if (!r.lock || r.lock.by !== CID) return false; commitInto(r); });
 }
-function hostReset(){
-  clearTimeout(autoTimer); autoTimer = null;
-  const nicks = {}; for (const u of UIDS) nicks[u] = players[u].nick;
-  state = fresh(); players = freshPlayers(); for (const u of UIDS) players[u].nick = nicks[u];
-  pending = null; dragger = draggerU = null; phase = "idle"; save();
-  bcastAll(syncMsg("reset"));
+function releaseMine(){
+  store.set("drag", null);
+  return txnRoom(r => { if (!r.lock || r.lock.by !== CID) return false; r.lock = null; });
 }
-function hostJoin(id){ guests.set(id, null); } // 等對方打招呼（學號雜湊）才算數
-function hostLeave(id){
-  if (!guests.has(id)) return;
-  guests.delete(id);
-  if (dragger === id){ dragger = draggerU = null; bcastAll({ t: "lock", by: null }); }
-  bcastAll({ t: "players", pl: playersView() });
+async function autoDraw(){
+  if (!me || !connected || !state || autoing || drag) return;
+  const res = await grab(true);
+  if (!res.committed){ nudge(lockBy ? nickOf(lockU) + " 正在拉卡片…" : "等一下再試"); return; }
+  glowTier = norm(res.value).lock ? norm(res.value).lock.g : null;
+  runAutoVisual();
+  setTimeout(async () => { const c = await commitMine(); if (!c.committed){ showRest(); paintChrome(); } }, reduce ? 0 : 760);
 }
-function send(a){ if (IS_HOST) hostAct("host", a); else net.toHost(a); }
-function sendHello(){ if (!IS_HOST && me) net.toHost({ t: "hello", h: me.h, nick: me.nick }); }
-
-/* ---------- 連線：點對點（PeerJS），iPad 的固定名稱就是房間 ---------- */
-function startHostPeer(){
-  if (!window.Peer){ netErr = "同步服務載入失敗，現在只能單機玩"; paintChrome(); return; }
-  const conns = new Map();
-  let peer = null;
-  function boot(){
-    try { peer = new Peer(ROOM, { debug: 0 }); } catch (e) { netErr = "同步服務啟動失敗，重試中…"; paintChrome(); setTimeout(boot, 4000); return; }
-    peer.on("open", () => { peerOk = true; netErr = ""; paintChrome(); });
-    peer.on("connection", conn => {
-      conn.on("open", () => { const old = conns.get(conn.peer); conns.set(conn.peer, conn); if (old && old !== conn) try { old.close(); } catch (e) {} hostJoin(conn.peer); });
-      conn.on("data", d => hostAct(conn.peer, d));
-      const gone = () => { if (conns.get(conn.peer) === conn){ conns.delete(conn.peer); hostLeave(conn.peer); } };
-      conn.on("close", gone); conn.on("error", gone);
-    });
-    peer.on("disconnected", () => {
-      peerOk = false; netErr = "連線服務中斷，重試中…"; paintChrome();
-      setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) {} }, 1500);
-    });
-    peer.on("error", err => {
-      const t = err && err.type;
-      if (["unavailable-id", "server-error", "socket-error", "socket-closed", "network"].includes(t)){
-        peerOk = false;
-        netErr = t === "unavailable-id" ? "主機名稱還被佔用，重試中…（只能有一台開主機連結）" : "連線服務中斷，重試中…";
-        paintChrome();
-        try { peer.destroy(); } catch (e) {}
-        setTimeout(boot, 4000);
-      }
-    });
-  }
-  boot();
-  net.toAll = m => { for (const [id, c] of conns){ if (guests.get(id)) try { c.send(m); } catch (e) {} } };
-  net.toPeer = (id, m) => { const c = conns.get(id); if (c) try { c.send(m); } catch (e) {} };
+function skipCard(){
+  return txnRoom(r => {
+    const last = r.deck.log[r.deck.log.length - 1];
+    if (r.deck.cur == null || !last || last.n !== r.deck.cur) return false;
+    const ans = last.by;
+    if (!ans || !r.players[ans] || r.players[ans].skips <= 0) return false;
+    if (!(me.uid === ans || isAdmin())) return false;
+    if (r.lock && !stale(r.lock)) return false;
+    r.players[ans].skips -= 1;
+    last.sk = true; // 用卡片跳過：這題作廢，不放回牌堆
+    r.deck.cur = null; r.ev = { seq: r.ev.seq + 1, type: "skip" };
+  });
 }
-function startGuestPeer(){
-  if (!window.Peer){ netErr = "同步服務載入失敗，請重新整理"; paintChrome(); return; }
-  let peer = null, conn = null, retry = null, openTimer = null;
-  const again = ms => { clearTimeout(retry); retry = setTimeout(dial, ms); };
-  function lost(msg){ connected = false; lockBy = lockU = null; netErr = msg; if (drag) cancelLocalDrag(""); paintChrome(); }
-  function dial(){
-    if (!peer || peer.destroyed){ boot(); return; }
-    if (peer.disconnected){ try { peer.reconnect(); } catch (e) {} again(3000); return; }
-    try { if (conn) conn.close(); } catch (e) {}
-    const c = peer.connect(ROOM, { reliable: true }); conn = c;
-    clearTimeout(openTimer);
-    openTimer = setTimeout(() => { if (conn === c && !connected){ try { c.close(); } catch (e) {} lost("找不到 iPad 主機，重試中…"); again(1500); } }, 9000);
-    c.on("open", () => { if (conn !== c) return; clearTimeout(openTimer); connected = true; netErr = ""; sendHello(); paintChrome(); });
-    c.on("data", onMsg);
-    const closed = () => { if (conn !== c) return; conn = null; lost("和 iPad 斷線了，重新連線中…"); again(2500); };
-    c.on("close", closed); c.on("error", closed);
-  }
-  function boot(){
-    try { peer = new Peer({ debug: 0 }); } catch (e) { lost("同步服務啟動失敗，重試中…"); again(4000); return; }
-    peer.on("open", id => { MY_ID = id; dial(); });
-    peer.on("error", err => {
-      const t = err && err.type;
-      if (t === "peer-unavailable"){ lost("找不到 iPad 主機（iPad 要開著主機頁面），重試中…"); again(3000); }
-      else if (["network", "server-error", "socket-error", "socket-closed"].includes(t)){ lost("連線服務中斷，重試中…"); try { peer.destroy(); } catch (e) {} peer = null; again(4000); }
-    });
-    peer.on("disconnected", () => { setTimeout(() => { try { if (peer && !peer.destroyed) peer.reconnect(); } catch (e) {} }, 1500); });
-  }
-  boot();
-  netKick = () => { if (!connected) again(0); };
-  net.toHost = m => { if (conn && connected) try { conn.send(m); } catch (e) {} };
-}
-// 測試用：同一台電腦的分頁用 BroadcastChannel 模擬連線
-function startMock(){
-  const ch = new BroadcastChannel("xmas-mock-" + ROOM);
-  const clone = m => JSON.parse(JSON.stringify(m));
-  if (IS_HOST){
-    peerOk = true;
-    ch.onmessage = e => {
-      const d = e.data || {}; if (d.to !== "host") return;
-      if (d.k === "hello") hostJoin(d.from);
-      else if (d.k === "bye") hostLeave(d.from);
-      else if (d.k === "msg" && guests.has(d.from)) hostAct(d.from, d.m);
-    };
-    net.toAll = m => { for (const [id, uid] of guests) if (uid) ch.postMessage({ to: id, k: "msg", m: clone(m) }); };
-    net.toPeer = (id, m) => ch.postMessage({ to: id, k: "msg", m: clone(m) });
-    ch.postMessage({ to: "*", k: "hostup" });
-  } else {
-    MY_ID = "g" + Math.random().toString(36).slice(2, 8);
-    const join = () => { connected = true; netErr = ""; ch.postMessage({ to: "host", from: MY_ID, k: "hello" }); sendHello(); paintChrome(); };
-    ch.onmessage = e => {
-      const d = e.data || {};
-      if (d.k === "hostup"){ join(); return; }
-      if (d.to !== MY_ID) return;
-      if (d.k === "msg") onMsg(d.m);
-    };
-    net.toHost = m => ch.postMessage({ to: "host", from: MY_ID, k: "msg", m: clone(m) });
-    join();
-    addEventListener("pagehide", () => ch.postMessage({ to: "host", from: MY_ID, k: "bye" }));
-  }
+function resetAll(){
+  if (!isAdmin()) return;
+  return txnRoom(r => {
+    r.deck = fresh(); for (const u of UIDS) r.players[u].skips = SKIPS;
+    r.lock = null; r.ev = { seq: r.ev.seq + 1, type: "reset" };
+  });
 }
 
 /* ---------- 手指拉卡片 ---------- */
-function canPullHere(){ return connected && me && state && state.pile.length > 0 && phase !== "auto" && !dropWait && (!lockBy || lockBy === MY_ID); }
+function canPullHere(){ return connected && me && state && state.pile.length > 0 && !autoing && !dropWait && (!lockBy || lockBy === CID); }
 pull.addEventListener("pointerdown", e => {
   if (drag || (e.button != null && e.button > 0)) return;
-  if (!canPullHere()){ if (lockBy && lockBy !== MY_ID) nudge(nickOf(lockU) + " 正在拉卡片…"); return; }
+  if (!canPullHere()){ if (lockBy && lockBy !== CID) nudge(nickOf(lockU) + " 正在拉卡片…"); return; }
   drag = { id: e.pointerId, y0: e.clientY - curDy, moved: false };
   try { pull.setPointerCapture(e.pointerId); } catch (err) {}
   measure(); pull.classList.add("dragging"); rig.classList.remove("remote", "still"); rig.classList.add("peekaway");
-  sfx.startPull(); lastSend = 0; send({ t: "grab" });
+  sfx.startPull(); lastSend = 0;
+  grabP = grab(false).then(res => {
+    if (!res.committed){ if (drag) cancelLocalDrag(lockBy ? nickOf(lockU) + " 搶先了" : "等一下再試"); return false; }
+    const l = norm(res.value).lock; glowTier = l ? l.g : null; return true;
+  });
 });
 pull.addEventListener("pointermove", e => {
   if (!drag || e.pointerId !== drag.id) return;
@@ -781,18 +721,21 @@ pull.addEventListener("pointermove", e => {
   if (dy > 6) drag.moved = true;
   const p = setPull(dy); sfx.setPull(p);
   const now = performance.now();
-  if (now - lastSend > 45){ lastSend = now; send({ t: "drag", p }); }
+  if (now - lastSend > 70){ lastSend = now; store.set("drag", { by: CID, p }); }
 });
-function endDrag(e){
+async function endDrag(e){
   if (!drag || e.pointerId !== drag.id) return;
   const p = travel ? curDy / travel : 0, moved = drag.moved;
   drag = null; lastMoved = moved; pull.classList.remove("dragging"); sfx.stopPull();
-  if (e.type === "pointerup" && p >= THRESHOLD){
-    // 等主機決定；主機沒回應就把卡片放回去
-    if (!IS_HOST) dropWait = setTimeout(() => { dropWait = null; showRest(); paintChrome(); }, 5000);
-    send({ t: "drop", p }); return;
+  const got = grabP ? await grabP : false;
+  if (e.type === "pointerup" && p >= THRESHOLD && got){
+    // 等雲端確認；太久沒回應就把卡片放回去
+    dropWait = setTimeout(() => { dropWait = null; showRest(); paintChrome(); }, 8000);
+    const c = await commitMine();
+    if (!c.committed){ clearTimeout(dropWait); dropWait = null; showRest(); nudge("沒抽到，再拉一次"); paintChrome(); }
+    return;
   }
-  send({ t: "drop", p: 0 });
+  if (got) releaseMine();
   rig.classList.remove("peekaway"); setPull(0);
   if (moved) nudge("拉到花圈裡再放開");
 }
@@ -800,7 +743,7 @@ pull.addEventListener("pointerup", endDrag);
 pull.addEventListener("pointercancel", endDrag);
 // 用鍵盤按下這張卡等於直接抽；用手指只點不拉則提醒要用拉的
 pull.addEventListener("click", e => {
-  if (e.detail === 0){ if (canPullHere()) send({ t: "auto" }); return; }
+  if (e.detail === 0){ if (canPullHere()) autoDraw(); return; }
   if (lastMoved || !canPullHere()) return;
   nudge("用拉的，往下拉到花圈裡");
 });
@@ -821,17 +764,17 @@ function openHistory(){
 
 $("btnDraw").addEventListener("click", () => {
   if (!state) return;
-  if (state.pile.length === 0){ if (IS_HOST) $("dlgReset").showModal(); return; }
-  send({ t: "auto" });
+  if (state.pile.length === 0){ if (isAdmin()) $("dlgReset").showModal(); return; }
+  autoDraw();
 });
-$("btnSkip").addEventListener("click", () => send({ t: "skip" }));
+$("btnSkip").addEventListener("click", () => { skipCard(); });
 $("btnHistory").addEventListener("click", openHistory);
 $("btnRoster").addEventListener("click", () => { paintRoster(); $("dlgRoster").showModal(); });
 $("btnSound").addEventListener("click", () => { sfx.toggle(); paintChrome(); });
 $("btnMe").addEventListener("click", () => showJoin("nickStep"));
-$("btnReset").hidden = !IS_HOST;
-$("btnReset").addEventListener("click", () => { if (!state || state.log.length === 0) hostReset(); else $("dlgReset").showModal(); });
-$("btnResetGo").addEventListener("click", () => { $("dlgReset").close(); hostReset(); });
+$("btnReset").hidden = true;
+$("btnReset").addEventListener("click", () => { if (isAdmin()) $("dlgReset").showModal(); });
+$("btnResetGo").addEventListener("click", () => { $("dlgReset").close(); resetAll(); });
 document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
 document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));
 
@@ -841,8 +784,8 @@ function showJoin(step, err){
   $("join").hidden = false;
   for (const s of ["idStep", "nickStep", "oathStep"]) $(s).hidden = s !== step;
   $("idErr").textContent = err || "";
-  if (step === "idStep"){ $("inId").value = ""; setTimeout(() => { try { $("inId").focus(); } catch (e) {} }, 50); }
   $("btnLogout").hidden = !(started && me);
+  if (step === "idStep"){ $("inId").value = ""; setTimeout(() => { try { $("inId").focus(); } catch (e) {} }, 50); }
   if (step === "nickStep"){
     const who = pendingMe || me; if (!who){ showJoin("idStep"); return; }
     pendingMe = { ...who };
@@ -854,8 +797,8 @@ function showJoin(step, err){
     const who = pendingMe || me;
     $("oathTitle").textContent = (started ? "" : "最後一步，") + who.nick;
     $("oathText").textContent = "今晚抽到的題目都要回答。每個人有 " + SKIPS + " 次用卡片跳過的機會，用完就要硬著頭皮答。"
-      + (IS_HOST && !started ? "這台 iPad 也是主機，聚會期間請讓畫面一直開著，並關掉自動鎖定。" : "");
-    $("btnOath").textContent = IS_HOST && !started ? "我發誓，開始當主機" : "我發誓今晚說真話";
+      + (who.uid === ADMIN_UID ? "你是管理員，可以重新洗牌，也可以幫大家按跳過。" : "");
+    $("btnOath").textContent = "我發誓今晚說真話";
   }
 }
 $("formId").addEventListener("submit", async e => {
@@ -877,46 +820,44 @@ $("formNick").addEventListener("submit", e => {
 });
 $("btnNotMe").addEventListener("click", () => { pendingMe = null; showJoin("idStep"); });
 // 登出：清掉這個分頁記住的身分，重新整理回到輸入學號
-$("btnLogout").addEventListener("click", () => {
+$("btnLogout").addEventListener("click", async () => {
   try { sessionStorage.removeItem(ME_KEY); } catch (e) {}
+  try { if (store) await store.leave(); } catch (e) {}
   location.reload();
 });
+function startCloud(){
+  if (store) return true;
+  try { store = MOCK ? mockStore() : (window.firebase && FIREBASE ? firebaseStore() : null); } catch (e) { store = null; }
+  if (!store){ $("count").textContent = "連線服務載入失敗，請重新整理"; return false; }
+  store.onConn(c => { connected = c; paintChrome(); });
+  store.watch("room", onRoom);
+  store.watch("drag", onDrag);
+  store.watch("presence", onPresence);
+  return true;
+}
 $("btnOath").addEventListener("click", () => {
   if (!pendingMe) return;
   me = { h: pendingMe.h, uid: pendingMe.uid, name: pendingMe.name, nick: pendingMe.nick }; pendingMe = null;
   try { sessionStorage.setItem(ME_KEY, JSON.stringify({ h: me.h, nick: me.nick })); } catch (e) {}
   $("join").hidden = true; sfx.prime();
-  if (IS_HOST){
-    players[me.uid].nick = me.nick; save();
-    if (!started){ started = true; keepAwake(); if (MOCK) startMock(); else startHostPeer(); }
-    bcastAll({ t: "players", pl: playersView() });
-  } else if (!started){ started = true; if (MOCK) startMock(); else startGuestPeer(); }
-  else sendHello();
+  started = true;
+  if (!startCloud()) return;
+  store.presence(me.uid);
+  // 第一次有人進來時建立牌堆；之後只更新自己的暱稱
+  const nick = me.nick, uid = me.uid;
+  txnRoom(r => { if (r.players[uid].nick === nick && room) return false; r.players[uid].nick = nick; });
   paintChrome();
 });
 
 /* ---------- 開場 ---------- */
-let wakeLock = null;
-async function keepAwake(){ try { if ("wakeLock" in navigator && document.visibilityState === "visible") wakeLock = await navigator.wakeLock.request("screen"); } catch (e) {} }
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState !== "visible" || !started) return;
-  if (IS_HOST) keepAwake(); else if (netKick) netKick();
-});
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && started && me && store) store.presence(me.uid); });
 players = freshPlayers();
-if (IS_HOST){
-  const saved = load();
-  if (saved){ state = saved.deck; players = cleanPlayers(saved.players); for (const u of UIDS) players[u].on = false; }
-  else state = fresh();
-  if (state.cur != null) phase = "show";
-  showRest();
-}
-// 這台裝置登入過的話，直接到宣誓那一步
 (function(){
   try {
-    try { localStorage.removeItem(ME_KEY); } catch (e) {} // 舊版存在 localStorage 的身分一併清掉
+    try { localStorage.removeItem(ME_KEY); } catch (e) {}
     const m = JSON.parse(sessionStorage.getItem(ME_KEY));
     const r = m && typeof m.h === "string" ? BY_H.get(m.h) : null;
-    if (r){ const uid = m.h.slice(0, 12); pendingMe = { h: m.h, uid, name: r.name, nick: (IS_HOST && players[uid] ? players[uid].nick : (typeof m.nick === "string" && m.nick.trim() ? m.nick.trim().slice(0, 12) : r.name)) }; showJoin("oathStep"); return; }
+    if (r){ const uid = m.h.slice(0, 12); pendingMe = { h: m.h, uid, name: r.name, nick: typeof m.nick === "string" && m.nick.trim() ? m.nick.trim().slice(0, 12) : r.name }; showJoin("oathStep"); return; }
   } catch (e) {}
   showJoin("idStep");
 })();
