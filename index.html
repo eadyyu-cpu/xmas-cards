@@ -268,6 +268,7 @@ button:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
         <input id="inNick" type="text" maxlength="12" spellcheck="false">
         <button type="submit">就叫這個</button>
       </form>
+      <button id="btnLogout" class="link" type="button" hidden>登出，換別人登入</button>
     </section>
     <section id="oathStep" hidden>
       <h2 id="oathTitle">最後一步</h2>
@@ -838,6 +839,7 @@ function showJoin(step, err){
   for (const s of ["idStep", "nickStep", "oathStep"]) $(s).hidden = s !== step;
   $("idErr").textContent = err || "";
   if (step === "idStep"){ $("inId").value = ""; setTimeout(() => { try { $("inId").focus(); } catch (e) {} }, 50); }
+  $("btnLogout").hidden = !(started && me);
   if (step === "nickStep"){
     const who = pendingMe || me; if (!who){ showJoin("idStep"); return; }
     pendingMe = { ...who };
@@ -871,10 +873,15 @@ $("formNick").addEventListener("submit", e => {
   showJoin("oathStep");
 });
 $("btnNotMe").addEventListener("click", () => { pendingMe = null; showJoin("idStep"); });
+// 登出：清掉這個分頁記住的身分，重新整理回到輸入學號
+$("btnLogout").addEventListener("click", () => {
+  try { sessionStorage.removeItem(ME_KEY); } catch (e) {}
+  location.reload();
+});
 $("btnOath").addEventListener("click", () => {
   if (!pendingMe) return;
   me = { h: pendingMe.h, uid: pendingMe.uid, name: pendingMe.name, nick: pendingMe.nick }; pendingMe = null;
-  try { localStorage.setItem(ME_KEY, JSON.stringify({ h: me.h, nick: me.nick })); } catch (e) {}
+  try { sessionStorage.setItem(ME_KEY, JSON.stringify({ h: me.h, nick: me.nick })); } catch (e) {}
   $("join").hidden = true; sfx.prime();
   if (IS_HOST){
     players[me.uid].nick = me.nick; save();
@@ -903,7 +910,8 @@ if (IS_HOST){
 // 這台裝置登入過的話，直接到宣誓那一步
 (function(){
   try {
-    const m = JSON.parse(localStorage.getItem(ME_KEY));
+    try { localStorage.removeItem(ME_KEY); } catch (e) {} // 舊版存在 localStorage 的身分一併清掉
+    const m = JSON.parse(sessionStorage.getItem(ME_KEY));
     const r = m && typeof m.h === "string" ? BY_H.get(m.h) : null;
     if (r){ const uid = m.h.slice(0, 12); pendingMe = { h: m.h, uid, name: r.name, nick: (IS_HOST && players[uid] ? players[uid].nick : (typeof m.nick === "string" && m.nick.trim() ? m.nick.trim().slice(0, 12) : r.name)) }; showJoin("oathStep"); return; }
   } catch (e) {}
