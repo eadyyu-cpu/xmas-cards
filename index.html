@@ -62,7 +62,6 @@ button:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
       <span class="chip" id="net" role="status">尚未加入</span>
       <button class="ghost" id="btnMe" type="button" hidden>登入</button>
       <button class="ghost" id="btnRoster" type="button">成員</button>
-      <button class="ghost" id="btnSound" type="button" aria-pressed="true">音效 開</button>
       <button class="ghost" id="btnHistory" type="button" disabled>抽過的題目</button>
       <button class="ghost" id="btnReset" type="button">重新洗牌</button>
     </div>
@@ -479,7 +478,7 @@ function mockStore(){
 // 音效：用 WebAudio 現場合成的輕鈴聲，沒有外部檔案
 const sfx = (() => {
   let ctx = null, on = true, pullOsc = null, pullGain = null;
-  try { on = localStorage.getItem(SOUND_KEY) !== "off"; } catch (e) {}
+  try { localStorage.removeItem(SOUND_KEY); } catch (e) {} // 音效一律開著
   function ac(){
     if (!on) return null;
     try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === "suspended") ctx.resume(); return ctx; } catch (e) { return null; }
@@ -552,8 +551,6 @@ function paintChrome(){
   const mineN = has ? visibleLog().length : 0, label = isAdmin() ? "抽過的題目" : "我答過的題目";
   $("btnHistory").disabled = mineN === 0;
   $("btnHistory").textContent = mineN ? label + " " + mineN : label;
-  $("btnSound").textContent = sfx.on ? "音效 開" : "音效 關";
-  $("btnSound").setAttribute("aria-pressed", String(sfx.on));
   $("btnMe").textContent = me ? "我：" + me.nick + (isAdmin() ? "（管理員）" : "") : "登入";
   $("btnMe").hidden = !started;
   $("btnReset").hidden = !isAdmin();
@@ -809,7 +806,6 @@ $("btnDraw").addEventListener("click", () => {
 $("btnSkip").addEventListener("click", () => { skipCard(); });
 $("btnHistory").addEventListener("click", () => openHistory(false));
 $("btnRoster").addEventListener("click", () => { paintRoster(); $("dlgRoster").showModal(); });
-$("btnSound").addEventListener("click", () => { sfx.toggle(); paintChrome(); });
 $("btnMe").addEventListener("click", () => showJoin("nickStep"));
 $("btnReset").hidden = true;
 $("btnReset").addEventListener("click", () => { if (isAdmin()) $("dlgReset").showModal(); });
