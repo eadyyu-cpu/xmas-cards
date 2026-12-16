@@ -223,10 +223,10 @@ button:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
 .odds{position:relative;z-index:6;margin:0;text-align:center;font-size:clamp(11px,1.4vw,13px);color:var(--dim);letter-spacing:.06em}
 </style>
   <footer class="actions">
-    <button class="second" id="btnSkip" type="button" disabled>不敢答，放回牌堆</button>
+    <button class="second" id="btnSkip" type="button" disabled>用卡片跳過</button>
     <button class="primary" id="btnDraw" type="button">懶得拉，直接抽</button>
   </footer>
-  <p class="odds">每人有 8 次不敢答。稀有度只是裝飾，四種各 25%。</p>
+  <p class="odds">每人有 8 次用卡片跳過的機會。稀有度只是裝飾，四種各 25%。</p>
 </div>
 <div class="flash" id="flash" aria-hidden="true"></div>
 
@@ -281,7 +281,7 @@ button:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
 <dialog id="dlgRoster" aria-labelledby="rosterTitle">
   <div class="dhead"><h2 id="rosterTitle">今晚的成員</h2><button class="dbtn" type="button" data-close>關閉</button></div>
   <ul class="rlist" id="rList"></ul>
-  <p class="rnote">每人 8 次不敢答。用掉就少一格，次數只有作答的人自己或 iPad 能用。</p>
+  <p class="rnote">每人 8 次用卡片跳過。用掉就少一格，只有作答的人自己或 iPad 能按；跳過的題目不會再出現。</p>
 </dialog>
 
 <style>
@@ -474,10 +474,10 @@ function paintChrome(){
   // 不敢答：作答者本人或 iPad 才能按，扣作答者的次數
   const s = $("btnSkip"), ans = answererOf(), left8 = ans && players[ans] ? players[ans].skips : 0;
   const mine = !!(me && ans === me.uid);
-  if (phase !== "show" || !ans){ s.textContent = "不敢答，放回牌堆"; }
-  else if (left8 <= 0){ s.textContent = mine ? "你的不敢答用完了" : nickOf(ans) + " 的不敢答用完了"; }
-  else s.textContent = mine ? "不敢答（剩 " + left8 + " 次）" : "不敢答（" + nickOf(ans) + " 剩 " + left8 + " 次）";
-  s.disabled = !has || !connected || busy || phase !== "show" || state.cur == null || left === 0 || !ans || left8 <= 0 || !(mine || IS_HOST);
+  if (phase !== "show" || !ans){ s.textContent = "用卡片跳過"; }
+  else if (left8 <= 0){ s.textContent = mine ? "你的跳過卡用完了" : nickOf(ans) + " 的跳過卡用完了"; }
+  else s.textContent = mine ? "用卡片跳過（剩 " + left8 + " 次）" : "用卡片跳過（" + nickOf(ans) + " 剩 " + left8 + " 次）";
+  s.disabled = !has || !connected || busy || phase !== "show" || state.cur == null || !ans || left8 <= 0 || !(mine || IS_HOST);
   $("btnHistory").disabled = logLen === 0;
   $("btnHistory").textContent = logLen ? "抽過的題目 " + logLen : "抽過的題目";
   $("btnSound").textContent = sfx.on ? "音效 開" : "音效 關";
@@ -631,14 +631,12 @@ function hostAct(from, a){
       dragger = "auto"; draggerU = uid; bcastAll({ t: "auto", u: uid, g: ensurePending().r });
       autoTimer = setTimeout(() => hostCommit(uid), reduce ? 0 : 760); return;
     case "skip": {
-      if (dragger || phase !== "show" || state.cur == null || state.pile.length === 0) return;
+      if (dragger || phase !== "show" || state.cur == null) return;
       const last = state.log[state.log.length - 1], ans = last && last.n === state.cur ? last.by : null;
       if (!ans || !players[ans] || players[ans].skips <= 0) return;
       if (from !== "host" && uid !== ans) return; // 只有作答者本人（或 iPad）能用
       players[ans].skips -= 1;
-      last.back = true;
-      // 放回牌堆的隨機位置，但不放在牌頂（不會馬上又抽到同一題）
-      state.pile.splice(rand(state.pile.length), 0, state.cur);
+      last.sk = true; // 用卡片跳過：這題作廢，不放回牌堆
       state.cur = null; phase = "idle"; save(); bcastAll(syncMsg("skip"));
       return;
     }
@@ -809,9 +807,9 @@ function openHistory(){
   for (let i = state.log.length - 1; i >= 0; i--){
     const e = state.log[i], t = tierOf(e), li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("span"), s = document.createElement("small");
     a.className = "tag"; a.dataset.t = t; a.textContent = TIERS[t].k;
-    s.textContent = "No. " + pad(e.n) + (e.by ? " · " + nickOf(e.by) : "") + (e.back ? " · 不敢答，已放回" : "");
+    s.textContent = "No. " + pad(e.n) + (e.by ? " · " + nickOf(e.by) : "") + (e.sk ? " · 用卡片跳過" : e.back ? " · 已放回" : "");
     b.append(s, BY_N.get(e.n));
-    if (e.back) li.className = "back-in";
+    if (e.back || e.sk) li.className = "back-in";
     li.append(a, b); ol.append(li);
   }
   $("dlgHistory").showModal(); ol.scrollTop = 0;
@@ -850,7 +848,7 @@ function showJoin(step, err){
   if (step === "oathStep"){
     const who = pendingMe || me;
     $("oathTitle").textContent = (started ? "" : "最後一步，") + who.nick;
-    $("oathText").textContent = "今晚抽到的題目都要回答。每個人有 " + SKIPS + " 次不敢答的機會，用完就要硬著頭皮答。"
+    $("oathText").textContent = "今晚抽到的題目都要回答。每個人有 " + SKIPS + " 次用卡片跳過的機會，用完就要硬著頭皮答。"
       + (IS_HOST && !started ? "這台 iPad 也是主機，聚會期間請讓畫面一直開著，並關掉自動鎖定。" : "");
     $("btnOath").textContent = IS_HOST && !started ? "我發誓，開始當主機" : "我發誓今晚說真話";
   }
