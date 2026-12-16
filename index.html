@@ -231,15 +231,15 @@ button:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
 <div class="flash" id="flash" aria-hidden="true"></div>
 
 <style>
-.join{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:rgba(14,26,20,.86);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.join{position:fixed;inset:0;z-index:20;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;padding:24px 20px;overflow-y:auto;background:rgba(14,26,20,.86);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .join[hidden]{display:none}
-.jcard{width:min(440px,100%);background:var(--paper);color:var(--ink);border-radius:16px;padding:28px 26px 24px;display:grid;gap:14px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.jcard{width:min(440px,100%);min-width:0;box-sizing:border-box;background:var(--paper);color:var(--ink);border-radius:16px;padding:28px 26px 24px;display:grid;gap:14px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 .jcard .eyebrow{margin:0;color:#8a8270}
 .jcard h2{margin:0;font-size:26px;letter-spacing:.14em}
 .jcard p{margin:0;font-size:16px;line-height:1.7;color:#5f5848}
-.jcard section{display:grid;gap:14px}.jcard section[hidden]{display:none}
-.jcard form{display:grid;gap:12px}
-.jcard input{min-height:52px;border-radius:12px;border:1px solid #cfc6b2;background:#fffdf7;padding:0 16px;font:inherit;font-size:20px;text-align:center;letter-spacing:.08em;color:var(--ink)}
+.jcard section{display:grid;gap:14px;min-width:0}.jcard section[hidden]{display:none}
+.jcard form{display:grid;gap:12px;min-width:0}
+.jcard input{width:100%;min-width:0;box-sizing:border-box;min-height:52px;border-radius:12px;border:1px solid #cfc6b2;background:#fffdf7;padding:0 16px;font:inherit;font-size:20px;text-align:center;letter-spacing:.08em;color:var(--ink)}
 .jcard input:focus{outline:2px solid var(--leaf);outline-offset:1px}
 .jcard button{min-height:52px;border-radius:999px;border:0;background:var(--berry);color:var(--cream);font-size:18px;font-weight:700;letter-spacing:.12em}
 .jcard button.link{min-height:44px;background:none;color:#6b6556;font-size:15px;font-weight:500;letter-spacing:.06em;text-decoration:underline;text-underline-offset:3px}
@@ -255,7 +255,7 @@ button:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
       <p>209 聖誕聚會限定。請輸入你的學號，確認你是自己人。</p>
       <form id="formId" autocomplete="off">
         <label class="sr" for="inId">學號</label>
-        <input id="inId" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="r1434xxxx" maxlength="20">
+        <input id="inId" size="1" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="r1434xxxx" maxlength="20">
         <p class="err" id="idErr" role="alert"></p>
         <button type="submit">確認身分</button>
       </form>
@@ -265,7 +265,7 @@ button:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
       <p>今晚想被大家叫什麼？</p>
       <form id="formNick" autocomplete="off">
         <label class="sr" for="inNick">暱稱</label>
-        <input id="inNick" type="text" maxlength="12" spellcheck="false">
+        <input id="inNick" size="1" type="text" maxlength="12" spellcheck="false">
         <button type="submit">就叫這個</button>
       </form>
       <button id="btnLogout" class="link" type="button" hidden>登出，換別人登入</button>
