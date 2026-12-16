@@ -2,8 +2,16 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>209 聖誕真心大告白</title>
+<meta name="theme-color" content="#1c3227">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="209 真心話">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
@@ -31,7 +39,7 @@ button:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
 <body>
 
 <style>
-.app{position:fixed;top:0;bottom:0;left:0;right:0;z-index:1;display:flex;flex-direction:column;gap:clamp(6px,1.4vh,14px);padding:clamp(12px,2.2vh,22px) clamp(16px,4vw,40px) clamp(10px,2vh,20px);max-width:1100px;margin:0 auto}
+.app{position:fixed;top:0;bottom:0;left:0;right:0;z-index:1;display:flex;flex-direction:column;gap:clamp(6px,1.4vh,14px);padding:max(clamp(12px,2.2vh,22px),env(safe-area-inset-top)) max(clamp(16px,4vw,40px),env(safe-area-inset-right)) max(clamp(10px,2vh,20px),env(safe-area-inset-bottom)) max(clamp(16px,4vw,40px),env(safe-area-inset-left));max-width:1100px;margin:0 auto}
 .top{position:relative;z-index:6;display:flex;align-items:flex-end;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
 .eyebrow{margin:0 0 4px;font-family:var(--latin);font-style:italic;font-size:clamp(14px,1.8vw,17px);color:var(--dim);letter-spacing:.04em}
 .top h1{margin:0;font-size:clamp(22px,3.2vw,32px);font-weight:700;letter-spacing:.14em;line-height:1.15;color:var(--cream)}
@@ -61,6 +69,7 @@ button:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
     </div>
     <div class="tools">
       <span class="chip" id="net" role="status">尚未加入</span>
+      <button class="ghost" id="btnFull" type="button" hidden>全螢幕</button>
       <button class="ghost" id="btnMe" type="button" hidden>登入</button>
       <button class="ghost" id="btnRoster" type="button">成員</button>
       <button class="ghost" id="btnHistory" type="button" disabled>抽過的題目</button>
@@ -234,7 +243,7 @@ button:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
 <div class="flash" id="flash" aria-hidden="true"></div>
 
 <style>
-.join{position:fixed;inset:0;z-index:20;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;padding:24px 20px;overflow-y:auto;background:rgba(14,26,20,.86);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.join{position:fixed;inset:0;z-index:20;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));overflow-y:auto;background:rgba(14,26,20,.86);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .join[hidden]{display:none}
 .jcard{width:min(440px,100%);min-width:0;box-sizing:border-box;background:var(--paper);color:var(--ink);border-radius:16px;padding:28px 26px 24px;display:grid;gap:14px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 .jcard .eyebrow{margin:0;color:#8a8270}
@@ -312,6 +321,8 @@ dialog[open]{display:flex;flex-direction:column}
 .htabs button[aria-selected="true"]{background:var(--paper);color:var(--ink);font-weight:700;border-color:var(--berry);box-shadow:0 1.5px 0 var(--paper)}
 .hempty{margin:0;padding:24px 20px;color:#8a8270;font-size:16px;text-align:center}
 .hempty[hidden]{display:none}
+.steps{margin:0;padding:14px 20px 4px 44px;display:grid;gap:12px;font-size:17px;line-height:1.6}
+.steps b{color:var(--berry)}
 .rlist{margin:0;padding:6px 20px 4px;list-style:none;overflow-y:auto}
 .rlist li{display:grid;grid-template-columns:12px 1fr auto;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #e2d8c2;font-size:17px}
 .rlist .dot{width:10px;height:10px;border-radius:50%;background:#cfc6b2}
@@ -330,6 +341,16 @@ dialog[open]{display:flex;flex-direction:column}
   <div class="htabs" id="hTabs" role="tablist" aria-label="成員" hidden></div>
   <ol class="hlist" id="hList"></ol>
   <p class="hempty" id="hEmpty" hidden>這位還沒抽到題目。</p>
+</dialog>
+<dialog id="dlgHome" aria-labelledby="homeTitle">
+  <div class="dhead"><h2 id="homeTitle">iPhone 全螢幕</h2><button class="dbtn" type="button" data-close>知道了</button></div>
+  <ol class="steps">
+    <li>用 <b>Safari</b> 開這個網址。如果是在 LINE 或其他 App 裡打開的，先按右上或右下的「⋯」，選「用 Safari 開啟」。</li>
+    <li>按畫面下方的<b>分享</b>按鈕（方框加向上的箭頭）。</li>
+    <li>往下滑，選<b>「加入主畫面」</b>，再按「新增」。</li>
+    <li>回到手機桌面，點<b>「209 真心話」</b>圖示打開，就是全螢幕了。</li>
+  </ol>
+  <p class="rnote">從桌面圖示打開時，要重新輸入一次學號。</p>
 </dialog>
 <dialog id="dlgReset" aria-labelledby="rTitle">
   <div class="dhead"><h2 id="rTitle">重新洗牌？</h2></div>
@@ -813,6 +834,30 @@ $("btnReset").addEventListener("click", () => { if (isAdmin()) $("dlgReset").sho
 $("btnResetGo").addEventListener("click", () => { $("dlgReset").close(); resetAll(); });
 document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
 document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));
+
+/* ---------- 全螢幕 ---------- */
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+const fsOK = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const appMode = matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = /iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 && !fsOK);
+function paintFull(){
+  const b = $("btnFull");
+  b.hidden = appMode || !(fsOK || isIOS);
+  b.textContent = fsEl() ? "離開全螢幕" : "全螢幕";
+}
+$("btnFull").addEventListener("click", async () => {
+  if (fsOK){
+    try {
+      if (fsEl()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else { const el = document.documentElement; await (el.requestFullscreen || el.webkitRequestFullscreen).call(el, { navigationUI: "hide" }); }
+    } catch (e) { if (isIOS) $("dlgHome").showModal(); }
+    return;
+  }
+  $("dlgHome").showModal();
+});
+document.addEventListener("fullscreenchange", paintFull);
+document.addEventListener("webkitfullscreenchange", paintFull);
+paintFull();
 
 /* ---------- 登入儀式：學號 → 暱稱 → 宣誓 ---------- */
 let pendingMe = null;

@@ -1,0 +1,14 @@
+{
+  "name": "209 聖誕真心大告白",
+  "short_name": "209 真心話",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#1c3227",
+  "theme_color": "#1c3227",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
