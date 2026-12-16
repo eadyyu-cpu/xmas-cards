@@ -538,8 +538,10 @@ function paintChrome(){
   else if (left8 <= 0){ s.textContent = mine ? "你的跳過卡用完了" : nickOf(ans) + " 的跳過卡用完了"; }
   else s.textContent = mine ? "用卡片跳過（剩 " + left8 + " 次）" : "用卡片跳過（" + nickOf(ans) + " 剩 " + left8 + " 次）";
   s.disabled = !has || !connected || busy || phase !== "show" || state.cur == null || !ans || left8 <= 0 || !(mine || isAdmin());
-  $("btnHistory").disabled = logLen === 0;
-  $("btnHistory").textContent = logLen ? "抽過的題目 " + logLen : "抽過的題目";
+  // 抽過的題目：一般成員只看自己作答過的，管理員看全部
+  const mineN = has ? visibleLog().length : 0, label = isAdmin() ? "抽過的題目" : "我答過的題目";
+  $("btnHistory").disabled = mineN === 0;
+  $("btnHistory").textContent = mineN ? label + " " + mineN : label;
   $("btnSound").textContent = sfx.on ? "音效 開" : "音效 關";
   $("btnSound").setAttribute("aria-pressed", String(sfx.on));
   $("btnMe").textContent = me ? "我：" + me.nick + (isAdmin() ? "（管理員）" : "") : "登入";
@@ -748,11 +750,16 @@ pull.addEventListener("click", e => {
   nudge("用拉的，往下拉到花圈裡");
 });
 
+function visibleLog(){
+  if (!state || !me) return [];
+  return isAdmin() ? state.log : state.log.filter(e => e.by === me.uid);
+}
 function openHistory(){
   if (!state) return;
-  const ol = $("hList"); ol.textContent = "";
-  for (let i = state.log.length - 1; i >= 0; i--){
-    const e = state.log[i], t = tierOf(e), li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("span"), s = document.createElement("small");
+  const ol = $("hList"), list = visibleLog(); ol.textContent = "";
+  $("hTitle").textContent = isAdmin() ? "抽過的題目（全部）" : "我答過的題目";
+  for (let i = list.length - 1; i >= 0; i--){
+    const e = list[i], t = tierOf(e), li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("span"), s = document.createElement("small");
     a.className = "tag"; a.dataset.t = t; a.textContent = TIERS[t].k;
     s.textContent = "No. " + pad(e.n) + (e.by ? " · " + nickOf(e.by) : "") + (e.sk ? " · 用卡片跳過" : e.back ? " · 已放回" : "");
     b.append(s, BY_N.get(e.n));
