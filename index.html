@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>研討會問題抽卡</title>
+<title>209 聖誕真心話</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
@@ -51,9 +51,9 @@ button:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
 <div class="app">
   <header class="top">
     <div>
-      <p class="eyebrow">Merry Christmas · 209</p>
-      <h1>研討會問題</h1>
-      <p class="count" id="count">題庫 <b>137</b> 題 · 尚未有人犧牲</p>
+      <p class="eyebrow">Merry Christmas</p>
+      <h1>209 聖誕真心話</h1>
+      <p class="count" id="count">題庫 <b>137</b> 題 · 誰先來？</p>
     </div>
     <div class="tools">
       <span class="chip" id="net" role="status">主機</span>
@@ -465,7 +465,7 @@ function answererOf(){ if (!state || state.cur == null) return null; const e = c
 function paintChrome(){
   const has = !!state, left = has ? state.pile.length : 0, logLen = has ? state.log.length : 0, done = has ? answered() : 0;
   const busy = !!lockBy || phase === "auto" || !!dropWait;
-  $("count").innerHTML = !has ? "等待 iPad 主機…" : logLen === 0 ? "題庫 <b>" + TOTAL + "</b> 題 · 尚未有人犧牲"
+  $("count").innerHTML = !has ? "等待 iPad 主機…" : logLen === 0 ? "題庫 <b>" + TOTAL + "</b> 題 · 誰先來？"
     : left === 0 ? "題庫 <b>" + TOTAL + "</b> 題 · <b>全部抽完了</b>"
     : "已抽 <b>" + done + "</b> 題 · 題庫剩 <b>" + left + "</b> 題";
   $("barFill").style.width = (done / TOTAL * 100) + "%";
