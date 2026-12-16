@@ -304,6 +304,13 @@ dialog[open]{display:flex;flex-direction:column}
 .hlist li.back-in{color:#8a8270}
 .cbody{padding:20px;font-size:18px;line-height:1.7;margin:0}
 .cfoot{display:flex;gap:12px;justify-content:flex-end;padding:0 20px 20px}
+.htabs{display:flex;gap:6px;overflow-x:auto;padding:12px 20px 0;border-bottom:1.5px solid var(--berry);-webkit-overflow-scrolling:touch}
+.htabs[hidden]{display:none}
+.htabs button{flex:none;min-height:42px;padding:0 14px;border:1px solid #cfc6b2;border-bottom:0;border-radius:10px 10px 0 0;background:#ece3cf;color:#6b6556;font:inherit;font-size:15px;white-space:nowrap;margin-bottom:-1.5px}
+.htabs button b{margin-left:6px;font-weight:700;font-variant-numeric:tabular-nums}
+.htabs button[aria-selected="true"]{background:var(--paper);color:var(--ink);font-weight:700;border-color:var(--berry);border-bottom:1.5px solid var(--paper)}
+.hempty{margin:0;padding:24px 20px;color:#8a8270;font-size:16px;text-align:center}
+.hempty[hidden]{display:none}
 .rlist{margin:0;padding:6px 20px 4px;list-style:none;overflow-y:auto}
 .rlist li{display:grid;grid-template-columns:12px 1fr auto;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #e2d8c2;font-size:17px}
 .rlist .dot{width:10px;height:10px;border-radius:50%;background:#cfc6b2}
@@ -319,7 +326,9 @@ dialog[open]{display:flex;flex-direction:column}
 </style>
 <dialog id="dlgHistory" aria-labelledby="hTitle">
   <div class="dhead"><h2 id="hTitle">抽過的題目</h2><button class="dbtn" type="button" data-close>關閉</button></div>
+  <div class="htabs" id="hTabs" role="tablist" aria-label="成員" hidden></div>
   <ol class="hlist" id="hList"></ol>
+  <p class="hempty" id="hEmpty" hidden>這位還沒抽到題目。</p>
 </dialog>
 <dialog id="dlgReset" aria-labelledby="rTitle">
   <div class="dhead"><h2 id="rTitle">重新洗牌？</h2></div>
@@ -754,10 +763,30 @@ function visibleLog(){
   if (!state || !me) return [];
   return isAdmin() ? state.log : state.log.filter(e => e.by === me.uid);
 }
-function openHistory(){
+// 管理員的清單按成員分成六個夾層
+let histTab = null;
+function paintHistTabs(){
+  const box = $("hTabs"); box.textContent = "";
+  if (!isAdmin()){ box.hidden = true; return; }
+  box.hidden = false;
+  UIDS.forEach(uid => {
+    const b = document.createElement("button"), n = state.log.filter(e => e.by === uid).length;
+    b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(uid === histTab));
+    b.append(nickOf(uid)); const c = document.createElement("b"); c.textContent = n; b.append(c);
+    b.addEventListener("click", () => { histTab = uid; openHistory(true); });
+    box.append(b);
+  });
+}
+function openHistory(keep){
   if (!state) return;
-  const ol = $("hList"), list = visibleLog(); ol.textContent = "";
-  $("hTitle").textContent = isAdmin() ? "抽過的題目（全部）" : "我答過的題目";
+  if (isAdmin() && (!keep || !histTab)){
+    const last = [...state.log].reverse().find(e => e.by);
+    histTab = last ? last.by : UIDS[0];
+  }
+  paintHistTabs();
+  const ol = $("hList"), list = isAdmin() ? state.log.filter(e => e.by === histTab) : visibleLog(); ol.textContent = "";
+  $("hTitle").textContent = isAdmin() ? "抽過的題目" : "我答過的題目";
+  $("hEmpty").hidden = list.length > 0;
   for (let i = list.length - 1; i >= 0; i--){
     const e = list[i], t = tierOf(e), li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("span"), s = document.createElement("small");
     a.className = "tag"; a.dataset.t = t; a.textContent = TIERS[t].k;
@@ -766,7 +795,9 @@ function openHistory(){
     if (e.back || e.sk) li.className = "back-in";
     li.append(a, b); ol.append(li);
   }
-  $("dlgHistory").showModal(); ol.scrollTop = 0;
+  if (!$("dlgHistory").open) $("dlgHistory").showModal();
+  ol.scrollTop = 0;
+  const sel = $("hTabs").querySelector('[aria-selected="true"]'); if (sel) sel.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
 $("btnDraw").addEventListener("click", () => {
@@ -775,7 +806,7 @@ $("btnDraw").addEventListener("click", () => {
   autoDraw();
 });
 $("btnSkip").addEventListener("click", () => { skipCard(); });
-$("btnHistory").addEventListener("click", openHistory);
+$("btnHistory").addEventListener("click", () => openHistory(false));
 $("btnRoster").addEventListener("click", () => { paintRoster(); $("dlgRoster").showModal(); });
 $("btnSound").addEventListener("click", () => { sfx.toggle(); paintChrome(); });
 $("btnMe").addEventListener("click", () => showJoin("nickStep"));
