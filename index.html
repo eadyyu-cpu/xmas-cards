@@ -2,6 +2,16 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<script>
+/* 在 LINE 內建瀏覽器打開時，改用手機預設瀏覽器開啟 */
+(function(){try{
+  if(!/\bLine\//i.test(navigator.userAgent))return;
+  var u=new URL(location.href);
+  if(u.searchParams.get('openExternalBrowser')==='1')return;
+  u.searchParams.set('openExternalBrowser','1');
+  location.replace(u.toString());
+}catch(e){}})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>209 聖誕真心大告白</title>
 <meta name="theme-color" content="#1c3227">
